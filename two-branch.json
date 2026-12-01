@@ -301,7 +301,23 @@
       "enabled": false
     },
     {
-      "description": "Renovate leaves deadset's first-party pins alone in the three deadset repositories, because the release rounds move them through the fleet gate. A merged pin bump would cut a dev tag that cplieger/ci carries into every repository's dead-code check without that gate. Other dependencies of these repositories, such as github.com/cplieger/go/filesafe, stay on Renovate.",
+      "description": "The API layer's libraries stay on dev. Each of httpwire, wiregen and access moves in its own pull request merged by hand (the api-layer rule in default.json, which sets automerge false), and main takes only the updates it merges unattended. Their version reaches main with the next promotion, which carries dev's manifests. Without this rule they open on main and join the Saturday group below, where one update nobody merges unattended holds every other update in it, which is the grouping the default.json rule exists to prevent.",
+      "matchBaseBranches": [
+        "main"
+      ],
+      "matchPackageNames": [
+        "github.com/cplieger/go/httpwire",
+        "github.com/cplieger/go/httpwire/**",
+        "@cplieger/httpwire",
+        "github.com/cplieger/go/wiregen/**",
+        "github.com/cplieger/access",
+        "github.com/cplieger/access/**",
+        "@cplieger/access"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Renovate opens no pull request for deadset's first-party pins inside the three deadset repositories. deadset refuses an analyzer whose report schema it does not accept and ends with exit 3, so the three products move as one set, which the orchestrator pins in a release round; a lone Renovate bump here could cut a product dev tag outside that set. cplieger/ci carries the three pins into every repository's dead-code check, where its deadset-canary job proves each set before the grouped pull request auto-merges. Other dependencies of these repositories, such as github.com/cplieger/go/filesafe, stay on Renovate.",
       "matchRepositories": [
         "cplieger/deadset",
         "cplieger/deadset-go",
