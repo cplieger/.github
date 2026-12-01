@@ -234,9 +234,10 @@
       "separateMultipleMajor": false
     },
     {
-      "description": "The API layer's libraries each move in their own pull request, merged by hand: httpwire (Go and npm), wiregen and access (Go, its nested modules and npm). Each dev tag can change an app's wire contract, so the owner's rule is to pin one exact dev tag and upgrade on purpose after reading its Upgrading note. groupName null takes them out of the 'Go dependencies' group (an app's grouped bump otherwise fails on one of them and holds every other update), and automerge false overrides the routine automerge at the top of this file. This rule sits after 'Go dependencies' so its groupName wins.",
+      "description": "The API layer's libraries each move in their own pull request, merged by hand: httpwire (Go, a later major's path and npm), wiregen and access (Go, its nested modules and npm). Each dev tag can change an app's wire contract, so the owner's rule is to pin one exact dev tag and upgrade on purpose after reading its Upgrading note. groupName null takes them out of the 'Go dependencies' group (an app's grouped bump otherwise fails on one of them and holds every other update), and automerge false overrides the routine automerge at the top of this file. This rule sits after 'Go dependencies' so its groupName wins.",
       "matchPackageNames": [
         "github.com/cplieger/go/httpwire",
+        "github.com/cplieger/go/httpwire/**",
         "@cplieger/httpwire",
         "github.com/cplieger/go/wiregen/**",
         "github.com/cplieger/access",
