@@ -470,6 +470,14 @@
       "prBodyNotes": [
         ":rotating_light: **Upstream release asset changed WITHOUT a version bump.** The pinned release asset's sha256 no longer matches the published asset for the same tag. A silently replaced release asset is a supply-chain red flag: verify upstream's changelog and announcements before merging."
       ]
+    },
+    {
+      "description": "BAD-VERSION BLOCK: github.com/cplieger/go/httpserver/v2 and github.com/cplieger/go/envx/v2 at exactly v2.0.0. Both tags were cut without the fix their last dev build carried, and neither can be unpublished, because the Go module proxy keeps a version once it has served it. The upstream repair is a pair of retract directives, which Renovate does not read: its go datasource takes the version list from the proxy's @v/list endpoint, which carries no retraction (retraction is a client-side filter in cmd/go, and renovatebot/renovate#13012 is open), so the proxy keeps offering v2.0.0 as the highest version and the routine minor and patch automerge at the top of this file keeps taking it. The expression is a negated regex anchored at both ends, so it removes exactly v2.0.0 from the candidate list and leaves v2.0.0-dev.15, v2.0.0-dev.16, v2.0.0-dev.3, v2.1.0 and every later version allowed. An unanchored form would also block the fixed dev builds the consumer repositories are pinned back to. The go datasource stores a Go version with its leading v, which v? covers either way. No matchBaseBranches: a bad version is bad on every lane, and minimal version selection carries it onto main through a library bump. Remove this entry once github.com/cplieger/go publishes a stable version above v2.0.0 for both modules: the block has served its purpose by then, and what stays behind is an exception this preset no longer needs, since the expression refuses one exact version and hides no upgrade above it. cplieger/ci's go-block-expiry check opens an issue here once that successor exists, and it recognises a block by this allowedVersions expression rather than by this text, so the expression is the load-bearing part of the entry. Keep this entry last in packageRules: a later entry carrying allowedVersions for the same module paths would win the merge and undo the block.",
+      "matchPackageNames": [
+        "github.com/cplieger/go/httpserver/v2",
+        "github.com/cplieger/go/envx/v2"
+      ],
+      "allowedVersions": "!/^v?2\\.0\\.0$/"
     }
   ],
   "customDatasources": {
