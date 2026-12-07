@@ -16,8 +16,7 @@
     "**/test/**",
     "**/tests/**",
     "**/__fixtures__/**",
-    "fixtures/**",
-    "corpus/fixtures/**"
+    "**/fixtures/**"
   ],
   "prFooter": "",
   "vulnerabilityAlerts": {
@@ -565,8 +564,7 @@
       "**/node_modules/**",
       "**/bower_components/**",
       "**/vendor/**",
-      "fixtures/**",
-      "corpus/fixtures/**"
+      "**/fixtures/**"
     ]
   },
   "dockerfile": {
@@ -575,8 +573,7 @@
       "**/node_modules/**",
       "**/bower_components/**",
       "**/vendor/**",
-      "fixtures/**",
-      "corpus/fixtures/**"
+      "**/fixtures/**"
     ]
   },
   "customManagers": [
