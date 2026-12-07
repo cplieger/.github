@@ -453,10 +453,11 @@
       "automerge": false
     },
     {
-      "description": "Release-asset digest-ONLY updates of the version+sha256 pins (git-cliff's tarball, cosign's cosign-linux-amd64; same version, different sha) must never auto-merge: an asset whose digest changes without a version bump is exactly the release-asset-replacement event the pinned sha exists to catch \u2014 auto-merging it would ratify the swap unreviewed. Version bumps (which carry their new digest in the same PR) keep the normal minor/patch auto-merge; only the bare digest change is gated. Placed last so automerge=false wins the rule merge.",
+      "description": "Release-asset digest-ONLY updates of the version+sha256 pins (git-cliff's tarball, cosign's cosign-linux-amd64, gitleaks' linux_x64 tarball; same version, different sha) must never auto-merge: an asset whose digest changes without a version bump is exactly the release-asset-replacement event the pinned sha exists to catch \u2014 auto-merging it would ratify the swap unreviewed. Version bumps (which carry their new digest in the same PR) keep the normal minor/patch auto-merge; only the bare digest change is gated. Placed last so automerge=false wins the rule merge.",
       "matchDepNames": [
         "orhun/git-cliff",
-        "sigstore/cosign"
+        "sigstore/cosign",
+        "gitleaks/gitleaks"
       ],
       "matchUpdateTypes": [
         "digest"
@@ -524,6 +525,13 @@
       "format": "json",
       "transformTemplates": [
         "{ \"releases\": [$[prerelease = false and draft = false].($t := assets[digest != null and name = \"cosign-linux-amd64\"]; $count($t) = 1 ? { \"version\": tag_name, \"digest\": $substringAfter($t.digest, \"sha256:\") })] }"
+      ]
+    },
+    "gitleaks": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/gitleaks/gitleaks/releases?per_page=100",
+      "format": "json",
+      "transformTemplates": [
+        "{ \"releases\": [$[prerelease = false and draft = false].($tag := tag_name; $t := assets[digest != null and name = \"gitleaks_\" & $substring($tag, 1) & \"_linux_x64.tar.gz\"]; $count($t) = 1 ? { \"version\": $tag, \"digest\": $substringAfter($t.digest, \"sha256:\") })] }"
       ]
     },
     "kiro-cli": {
@@ -702,6 +710,18 @@
       ],
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>custom\\.cosign)\\s+depName=(?<depName>[^\\s]+)\\s*\\n\\s*COSIGN_VERSION[=:]\\s*['\"]?(?<currentValue>[^'\"\\s]+)['\"]?\\s*\\n\\s*COSIGN_SHA256[=:]\\s*['\"]?(?<currentDigest>[a-f0-9]{64})"
+      ],
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "gitleaks version + linux_x64 tarball sha256 pinned as a pair at every gitleaks install site in cplieger/ci (ci.yaml's working-tree secret scan, which gates every consumer's required ci / validate check, security-scan.yaml's advisory history scan, and go-ci.yaml's install-gitleaks step, which puts the CLI on PATH for a module whose tests run it). Those sites download the release tarball and check it with sha256sum -c, so an unverified secret scanner never decides whether secrets are reported. Pairs with the gitleaks customDatasource above, which maps each GitHub release to {version, digest} by the exact gitleaks_<version>_linux_x64.tar.gz asset name (requiring exactly one match, so the checksums file and any other sidecar asset cannot mis-select), so a version bump updates BOTH lines together and the install gates never go stale (the git-cliff and cosign model). Filtering drops prereleases, drafts and assets with digest=null. Same 100-release horizon as git-cliff. The pin is spelled LEAKS_VERSION, NOT GITLEAKS_VERSION: the gitleaks-action scanner manager above matches GITLEAKS_VERSION[=:] with a bare-version extractVersionTemplate, and on a v-prefixed pin the two would fight over the same line. The generic workflow tool-pin manager cannot double-match these sites either, because its datasource character class rejects the dot in custom.gitleaks. cplieger/ci's scripts/test_root_free_installs.py (GITLEAKS_PIN) mirrors this manager's block shape, and its one-version guard in scripts/test_go_gitleaks.py reads every site through it; keep the three in sync.",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.+\\.ya?ml$/",
+        "/(^|/)action\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>custom\\.gitleaks)\\s+depName=(?<depName>[^\\s]+)\\s*\\n\\s*LEAKS_VERSION[=:]\\s*['\"]?(?<currentValue>[^'\"\\s]+)['\"]?\\s*\\n\\s*LEAKS_SHA256[=:]\\s*['\"]?(?<currentDigest>[a-f0-9]{64})"
       ],
       "versioningTemplate": "semver"
     },
