@@ -338,7 +338,7 @@
       }
     },
     {
-      "description": "Group the Go toolchain version dep (golang) with its per-arch tarball sha256 deps (golang-amd64 / golang-arm64, from the custom datasources) into ONE PR so GO_VERSION and both GO_SHA256_* pins always move together and the build never lands with a stale sha. This replaced the former golang manual-sha-bump rule now that the shas auto-update (go.dev's ?mode=json publishes each tarball's sha256, so the customDatasources resolve the new digest per arch \u2014 same auto-update model as the kiro-cli pin). For repos that pin only the Go version with no sha lines (marotte / web-terminal-server), only `golang` matches, so the PR is just renamed \u2014 no behavior change.",
+      "description": "Group the Go toolchain version dep (golang) with its per-arch tarball sha256 deps (golang-amd64 / golang-arm64, from the custom datasources) into ONE PR so GO_VERSION and both GO_SHA256_* pins always move together and the build never lands with a stale sha. This replaced the former golang manual-sha-bump rule now that the shas auto-update (go.dev's ?mode=json publishes each tarball's sha256, so the customDatasources resolve the new digest per arch, the same auto-update model as the kiro-cli pin). For a repo that pins only the Go version with no sha lines (marotte), only `golang` matches, so the PR is just renamed with no behavior change.",
       "matchDepNames": [
         "go",
         "golang",
@@ -655,7 +655,7 @@
     },
     {
       "customType": "regex",
-      "description": "Go toolchain per-arch tarball sha256 pins, as a Dockerfile ARG (web-terminal-kiro) or a shell assignment (cplieger/ci's actions/dashboard-check/install.sh, whose GO_VERSION the shell version-pin manager below tracks). Pairs with the golang-amd64 / golang-arm64 customDatasources to auto-update GO_SHA256_AMD64 / GO_SHA256_ARM64 alongside GO_VERSION, grouped into one 'golang toolchain' PR by the packageRule below \u2014 this replaced the former golang manual-sha-bump rule. The `# go<version>` trailer on each ARG line is the load-bearing anchor that carries the version Renovate needs to look up that arch's digest; the arch is captured and routed to the matching custom datasource via datasourceTemplate. re2-safe (no lookbehind); GO_VERSION and the two sha lines are distinct non-overlapping lines, so grouped edits apply cleanly. A no-op in every repo without these `datasource=custom.golang-*` comments (marotte / web-terminal-server pin only the version, so only the generic manager above fires there).",
+      "description": "Go toolchain per-arch tarball sha256 pins, as a Dockerfile ARG (web-terminal-kiro, web-terminal-server) or a shell assignment (cplieger/ci's actions/dashboard-check/install.sh, whose GO_VERSION the workflow + composite-action tool-pin manager below tracks). Pairs with the golang-amd64 / golang-arm64 customDatasources to auto-update GO_SHA256_AMD64 / GO_SHA256_ARM64 alongside GO_VERSION, grouped into one 'golang toolchain' PR by the packageRule below. This replaced the former golang manual-sha-bump rule. The `# go<version>` trailer on each sha line, ARG or shell assignment, is the load-bearing anchor that carries the version Renovate needs to look up that arch's digest; the arch is captured and routed to the matching custom datasource via datasourceTemplate. re2-safe (no lookbehind); GO_VERSION and the two sha lines are distinct non-overlapping lines, so grouped edits apply cleanly. A no-op in every repo without these `datasource=custom.golang-*` comments (marotte pins only the version, so only the generic manager above fires there; web-terminal-kiro and web-terminal-server pin both digests). cplieger/ci's scripts/test_dashboard_check_cli.py (test_each_go_pin_sits_under_its_renovate_marker) mirrors install.sh's three marker lines; keep them in sync.",
       "managerFilePatterns": [
         "/Dockerfile$/",
         "/\\.sh$/"
@@ -668,20 +668,11 @@
     },
     {
       "customType": "regex",
-      "description": "Shell-script version pins: a `# renovate: datasource=<datasource> depName=<depName>` comment (optionally `versioning=<scheme>`) directly above a bare `NAME=<version>` assignment. The shell sibling of the Dockerfile ARG manager above. It exists for cplieger/ci's actions/dashboard-check/install.sh, whose GO_VERSION (depName go) builds promql-check under GOTOOLCHAIN=local: it must move in the same golang toolchain PR as promql-check/go.mod's go line, or that build refuses the newer go.mod. Disjoint from the entrypoint.sh kiro-cli manager and the golang per-arch digest manager above, because the datasource class rejects the dot in custom.kiro-cli and custom.golang-*. re2-safe. A no-op in every script without such a comment.",
-      "managerFilePatterns": [
-        "/\\.sh$/"
-      ],
-      "matchStrings": [
-        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+)\\s+depName=(?<depName>[^\\s]+)(\\s+versioning=(?<versioning>[a-z-]+))?\\n[A-Z_][A-Z0-9_]*=(?<currentValue>[^\\s'\"]+)\\n"
-      ]
-    },
-    {
-      "customType": "regex",
-      "description": "Workflow + composite-action tool version pins (golangci-lint, shellcheck, trivy, cosign, buildx, markdownlint-cli2, ruff, git-cliff, etc.) via a renovate comment + an optionally-prefixed VERSION assignment in EITHER style: shell (`CLIFF_VERSION=v2.13.1` in a run block) or YAML env (`TRIVY_VERSION: v0.71.2` in an env block). The env style was previously unmatched (`=` only), which silently left every env-block pin untracked despite its comment. Optional quotes around the value are tolerated. The action.yml pattern covers composite actions under actions/**.",
+      "description": "Workflow + composite-action tool version pins (golangci-lint, shellcheck, trivy, cosign, buildx, markdownlint-cli2, ruff, git-cliff, etc.) via a renovate comment + an optionally-prefixed VERSION assignment in EITHER style: shell (`CLIFF_VERSION=v2.13.1` in a run block) or YAML env (`TRIVY_VERSION: v0.71.2` in an env block). The env style was previously unmatched (`=` only), which silently left every env-block pin untracked despite its comment. Optional quotes around the value are tolerated. The action.yml pattern covers composite actions under actions/**, and the .sh pattern covers shell scripts: cplieger/ci's actions/dashboard-check/install.sh pins GO_VERSION (depName go) this way, which builds promql-check under GOTOOLCHAIN=local and so must move in the same golang toolchain PR as promql-check/go.mod's go line. The datasource character class rejects the dot in custom.kiro-cli and custom.golang-*, so the entrypoint.sh kiro-cli manager and the golang per-arch digest manager keep their own lines. cplieger/ci's scripts/test_dashboard_check_cli.py (test_each_go_pin_sits_under_its_renovate_marker) mirrors install.sh's three marker lines; keep them in sync.",
       "managerFilePatterns": [
         "/^\\.github/workflows/.+\\.ya?ml$/",
-        "/(^|/)action\\.ya?ml$/"
+        "/(^|/)action\\.ya?ml$/",
+        "/\\.sh$/"
       ],
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+)\\s+depName=(?<depName>[^\\s]+)(\\s+versioning=(?<versioning>[a-z-]+))?\\s*\\n\\s*[A-Z_]*VERSION[=:]\\s*['\"]?(?<currentValue>[^'\"\\s]+)"
