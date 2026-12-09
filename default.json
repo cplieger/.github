@@ -138,6 +138,19 @@
       ]
     },
     {
+      "description": "Each first-party Go major moves in its own pull request. 'Go dependencies' above has no matchUpdateTypes, so Renovate's major and minor split puts every first-party major into one shared major branch, where one major that does not build holds all the others: cplieger/go#566 grouped httpclient v2, httpserver v3 and ssrf v2 across 99 files in seven modules, went red on one unrelated check and was closed unmerged, and cplieger/docker-renovate-scheduler#1994 grouped envx v3, httpserver v3 and scheduler v3 into one branch that does not compile. groupName null takes first-party majors out of the group; third-party majors and first-party minors stay in it. postUpdateOptions is left to 'Go dependencies', so gomodTidy and gomodUpdateImportPaths still rewrite each split major's import paths. This rule sits right after 'Go dependencies' and before every deliberate group, so a later rule's groupName wins for its members: the sse wire and toolbelt groups keep a first-party Go major with its partners.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "matchPackageNames": [
+        "github.com/cplieger/**"
+      ],
+      "groupName": null
+    },
+    {
       "description": "Keep indirect (transitive) Go modules updated. Renovate disables indirect gomod updates by default; re-enabling stops transitive deps (e.g. golang.org/x/* pulled via go-pkcs12 / filippo.io/age) from silently rotting into CVEs. Folds into the 'Go dependencies' group and minor/patch auto-merge above.",
       "matchManagers": [
         "gomod"
