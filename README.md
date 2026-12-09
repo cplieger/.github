@@ -27,7 +27,7 @@ The forms add the `bug`, `enhancement` and `question` labels. GitHub needs a for
 - Merges minor, patch, digest, pin and lock-file updates automatically once checks pass. Major updates and Go toolchain minor versions wait for manual approval.
 - Opens vulnerability fixes with a `security` label and never merges them automatically.
 - Groups pins that move together into one pull request, such as a Go toolchain version and its per-architecture checksums.
-- Tracks version and checksum pins that no built-in manager reads, such as those in Dockerfiles, workflow files and `go.mod`, through custom managers.
+- Tracks version and checksum pins that no built-in manager reads, such as those in Dockerfiles, workflow files, shell scripts and `go.mod`, through custom managers.
 - Ignores whole folders rather than disabling the updates inside them: a folder named `node_modules`, `bower_components`, `vendor`, `examples`, `test`, `tests`, `__tests__`, `fixtures` or `__fixtures__`, at any depth in the repository.
 
 The `docker-compose` and `dockerfile` managers carry a shorter list of their own. `ignorePaths` is not mergeable, so for those two managers it replaces the global list instead of adding to it: they ignore only `node_modules`, `bower_components`, `vendor` and `fixtures`, and under `examples`, `test`, `tests`, `__tests__` and `__fixtures__` they still update the images a compose file or a Dockerfile declares. Every other manager keeps the global list, the custom managers included, so the version and checksum pins in a Dockerfile under one of those folders stay ignored.

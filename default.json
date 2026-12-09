@@ -655,15 +655,26 @@
     },
     {
       "customType": "regex",
-      "description": "Go toolchain per-arch tarball sha256 pins (web-terminal-kiro). Pairs with the golang-amd64 / golang-arm64 customDatasources to auto-update GO_SHA256_AMD64 / GO_SHA256_ARM64 alongside GO_VERSION, grouped into one 'golang toolchain' PR by the packageRule below \u2014 this replaced the former golang manual-sha-bump rule. The `# go<version>` trailer on each ARG line is the load-bearing anchor that carries the version Renovate needs to look up that arch's digest; the arch is captured and routed to the matching custom datasource via datasourceTemplate. re2-safe (no lookbehind); GO_VERSION and the two sha lines are distinct non-overlapping lines, so grouped edits apply cleanly. A no-op in every repo without these `datasource=custom.golang-*` comments (marotte / web-terminal-server pin only the version, so only the generic manager above fires there).",
+      "description": "Go toolchain per-arch tarball sha256 pins, as a Dockerfile ARG (web-terminal-kiro) or a shell assignment (cplieger/ci's actions/dashboard-check/install.sh, whose GO_VERSION the shell version-pin manager below tracks). Pairs with the golang-amd64 / golang-arm64 customDatasources to auto-update GO_SHA256_AMD64 / GO_SHA256_ARM64 alongside GO_VERSION, grouped into one 'golang toolchain' PR by the packageRule below \u2014 this replaced the former golang manual-sha-bump rule. The `# go<version>` trailer on each ARG line is the load-bearing anchor that carries the version Renovate needs to look up that arch's digest; the arch is captured and routed to the matching custom datasource via datasourceTemplate. re2-safe (no lookbehind); GO_VERSION and the two sha lines are distinct non-overlapping lines, so grouped edits apply cleanly. A no-op in every repo without these `datasource=custom.golang-*` comments (marotte / web-terminal-server pin only the version, so only the generic manager above fires there).",
       "managerFilePatterns": [
-        "/Dockerfile$/"
+        "/Dockerfile$/",
+        "/\\.sh$/"
       ],
       "matchStrings": [
-        "#\\s*renovate:\\s*datasource=custom\\.golang-(?<arch>amd64|arm64)\\s+depName=(?<depName>[^\\s]+)\\nARG\\s+GO_SHA256_\\w+=(?<currentDigest>[a-f0-9]{64})\\s+#\\s*go(?<currentValue>\\S+)"
+        "#\\s*renovate:\\s*datasource=custom\\.golang-(?<arch>amd64|arm64)\\s+depName=(?<depName>[^\\s]+)\\n(ARG\\s+)?GO_SHA256_\\w+=(?<currentDigest>[a-f0-9]{64})\\s+#\\s*go(?<currentValue>\\S+)"
       ],
       "datasourceTemplate": "custom.golang-{{{arch}}}",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Shell-script version pins: a `# renovate: datasource=<datasource> depName=<depName>` comment (optionally `versioning=<scheme>`) directly above a bare `NAME=<version>` assignment. The shell sibling of the Dockerfile ARG manager above. It exists for cplieger/ci's actions/dashboard-check/install.sh, whose GO_VERSION (depName go) builds promql-check under GOTOOLCHAIN=local: it must move in the same golang toolchain PR as promql-check/go.mod's go line, or that build refuses the newer go.mod. Disjoint from the entrypoint.sh kiro-cli manager and the golang per-arch digest manager above, because the datasource class rejects the dot in custom.kiro-cli and custom.golang-*. re2-safe. A no-op in every script without such a comment.",
+      "managerFilePatterns": [
+        "/\\.sh$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+)\\s+depName=(?<depName>[^\\s]+)(\\s+versioning=(?<versioning>[a-z-]+))?\\n[A-Z_][A-Z0-9_]*=(?<currentValue>[^\\s'\"]+)\\n"
+      ]
     },
     {
       "customType": "regex",
