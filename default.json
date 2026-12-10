@@ -355,6 +355,22 @@
       }
     },
     {
+      "description": "Rewrite a repository's committed Lucide drawings in the commit that bumps lucide-static, so the bump is born green: cplieger/ui's icon test refuses SVGs that differ from the pinned release. scripts/sync-icons.mjs is the repository's own script; it reads no node_modules, fetches the one tarball package-lock.json pins from registry.npmjs.org and checks its sha512 integrity, then writes icons/svg/ and icons/LICENSE-lucide. It runs only where the self-hosted Renovate's allowedCommands has its anchored entry, and a failing run records an artifactError, which holds the pull request for a human. A no-op in every repository without lucide-static.",
+      "matchPackageNames": [
+        "lucide-static"
+      ],
+      "postUpgradeTasks": {
+        "commands": [
+          "node scripts/sync-icons.mjs"
+        ],
+        "fileFilters": [
+          "icons/svg/**",
+          "icons/LICENSE-lucide"
+        ],
+        "executionMode": "update"
+      }
+    },
+    {
       "description": "Group the Go toolchain version dep (golang) with its per-arch tarball sha256 deps (golang-amd64 / golang-arm64, from the custom datasources) into ONE PR so GO_VERSION and both GO_SHA256_* pins always move together and the build never lands with a stale sha. This replaced the former golang manual-sha-bump rule now that the shas auto-update (go.dev's ?mode=json publishes each tarball's sha256, so the customDatasources resolve the new digest per arch, the same auto-update model as the kiro-cli pin). For a repo that pins only the Go version with no sha lines (marotte), only `golang` matches, so the PR is just renamed with no behavior change.",
       "matchDepNames": [
         "go",
