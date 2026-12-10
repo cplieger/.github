@@ -371,9 +371,8 @@
       "allowedVersions": "<3.0.0-dev.17"
     },
     {
-      "description": "Renovate opens no pull request on the main of marotte and subflux. Both are dev-only repositories by the user's ruling: they publish no stable release, nothing merges into their main again, and main is deleted at their move. An update on main would wait red forever. Their dev branch keeps every rule. This rule goes when ci's dev-only support gives them no two-branch delta at all.",
+      "description": "Renovate opens no pull request on subflux's main. subflux is a dev-only repository by the user's ruling: it publishes no stable release, nothing merges into its main again, and main is deleted at its move. An update on main would wait red forever. Its dev branch keeps every rule. This rule goes when ci's dev-only support gives subflux no two-branch delta at all.",
       "matchRepositories": [
-        "cplieger/marotte",
         "cplieger/subflux"
       ],
       "matchBaseBranches": [
