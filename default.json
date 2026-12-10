@@ -138,12 +138,9 @@
       ]
     },
     {
-      "description": "Each first-party Go major moves in its own pull request. 'Go dependencies' above has no matchUpdateTypes, so Renovate's major and minor split puts every first-party major into one shared major branch, where one major that does not build holds all the others: cplieger/go#566 grouped httpclient v2, httpserver v3 and ssrf v2 across seven modules, went red and was closed unmerged, and cplieger/docker-renovate-scheduler#1994 grouped envx v3, httpserver v3 and scheduler v3 into one branch that does not compile. groupName null takes first-party majors out of the group; third-party majors and first-party minors stay in it. postUpdateOptions is left to 'Go dependencies', so gomodTidy and gomodUpdateImportPaths still rewrite each split major's import paths. This rule sits right after 'Go dependencies' and before every deliberate group, so a later rule's groupName wins for its members: the sse wire and toolbelt groups keep a first-party Go major with its partners.",
+      "description": "Each first-party Go module moves in its own pull request, at every update type. A first-party dev tag can break its consumers as a major does, so in one shared group the first tag that does not build holds every other bump: cplieger/go#566 grouped httpclient v2, httpserver v3 and ssrf v2 across seven modules, went red and was closed unmerged; cplieger/docker-renovate-scheduler#1994 grouped envx v3, httpserver v3 and scheduler v3 into a branch that did not compile; and forgeapi/v3 v3.0.0-dev.17, which removes the creds package, kept manade's whole Go group red while its consumers held it, with Renovate regrouping the other bumps into it after each split. groupName null takes first-party modules out of the group, so a held module's pull request stays red alone while the others merge; third-party Go updates stay grouped. postUpdateOptions is left to 'Go dependencies', so gomodTidy and gomodUpdateImportPaths still rewrite each split major's import paths. This rule sits right after 'Go dependencies' and before every deliberate group, so a later rule's groupName wins for its members: the sse wire and toolbelt groups keep a first-party Go module with its partners.",
       "matchManagers": [
         "gomod"
-      ],
-      "matchUpdateTypes": [
-        "major"
       ],
       "matchPackageNames": [
         "github.com/cplieger/**"
