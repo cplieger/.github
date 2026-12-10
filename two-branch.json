@@ -359,7 +359,7 @@
       "allowedVersions": "<0.3.0"
     },
     {
-      "description": "forge-scout, manade and docker-renovate-scheduler stay below github.com/cplieger/forgeapi/v3 v3.0.0-dev.17. That tag rebuilds forgeapi's API on the same module path and removes the creds package, and each of the three still imports what it removed, so the update cannot compile. A repository's own renovate.json cannot hold it, because the sync rewrites that file. A repository leaves the list when it moves to the new API by hand: manade and docker-renovate-scheduler at the forgeapi tag that brings the credential track back, forge-scout with its v4 rebuild.",
+      "description": "forge-scout, manade and docker-renovate-scheduler stay below github.com/cplieger/forgeapi/v3 v3.0.0-dev.17. That tag rebuilds forgeapi's API on the same module path and removes the creds, families and per-forge client packages, and each of the three still imports some of them, so the update cannot compile. A repository's own renovate.json cannot hold it, because the sync rewrites that file. A repository leaves the list when it moves to the new API by hand: manade and docker-renovate-scheduler at the forgeapi tag that brings the credential track back, forge-scout with its v4 rebuild.",
       "matchRepositories": [
         "cplieger/forge-scout",
         "cplieger/manade",
