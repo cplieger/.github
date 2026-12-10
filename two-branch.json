@@ -371,6 +371,16 @@
       "allowedVersions": "<3.0.0-dev.17"
     },
     {
+      "description": "Renovate opens no pull request on subflux's main. subflux is a dev-only repository by the user's ruling: it publishes no stable release, nothing merges into its main again, and main is deleted at its move. An update on main would wait red forever. Its dev branch keeps every rule. This rule goes when ci's dev-only support gives subflux no two-branch delta at all.",
+      "matchRepositories": [
+        "cplieger/subflux"
+      ],
+      "matchBaseBranches": [
+        "main"
+      ],
+      "enabled": false
+    },
+    {
       "description": "No lock file maintenance on main: no published artifact resolves its dependencies from a lockfile, so a lockfile-only change would ship nothing.",
       "matchBaseBranches": [
         "main"
