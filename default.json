@@ -4,6 +4,7 @@
     "config:best-practices"
   ],
   "timezone": "Europe/Paris",
+  "rebaseWhen": "conflicted",
   "labels": [
     "dependencies"
   ],
@@ -146,6 +147,17 @@
         "github.com/cplieger/**"
       ],
       "groupName": null
+    },
+    {
+      "description": "First-party library updates (cplieger Go modules and @cplieger npm packages) open and update only in a window every three hours, so the dev tags a library cuts between two windows reach each consumer as one update instead of one pull request run per tag. updateNotScheduled false keeps an open pull request unchanged between windows, where it would otherwise be rebased onto each newer tag. Merging is not scheduled: a green pull request still merges at once. Measured on 10 Dec, the three-hour window turns httpwire's 9 dev tags of the day into 6 updates, httpserver's 7 into 5 and envx's 6 into 4. A consumer that needs a tag sooner moves its pin by hand. The resident Renovate runs hourly, so each window holds one full run.",
+      "matchPackageNames": [
+        "github.com/cplieger/**",
+        "@cplieger/**"
+      ],
+      "schedule": [
+        "* */3 * * *"
+      ],
+      "updateNotScheduled": false
     },
     {
       "description": "Keep indirect (transitive) Go modules updated. Renovate disables indirect gomod updates by default; re-enabling stops transitive deps (e.g. golang.org/x/* pulled via go-pkcs12 / filippo.io/age) from silently rotting into CVEs. Folds into the 'Go dependencies' group and minor/patch auto-merge above.",
