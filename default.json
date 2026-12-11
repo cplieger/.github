@@ -852,7 +852,7 @@
     },
     {
       "customType": "regex",
-      "description": "xcaddy build --with plugin pins (e.g. docker-caddy Dockerfile)",
+      "description": "xcaddy `--with` plugin pins written as a literal in the Dockerfile (docker-caddy). The pattern reaches ONE form: an unquoted argument whose module path is on github.com, pinned to a three-component released tag. docker-caddy's other `--with` arguments name a `${VAR}` instead, and each of those is pinned on its own ARG line under a `# renovate:` marker that the generic Dockerfile ARG manager above tracks, because xcaddy runs one `go get` per `--with` in flag order and a pin has to sit ahead of the plugin that needs it. A literal pin in any other shape is tracked by nothing and reports nothing: a non-github module path, and a pseudo-version, which that Dockerfile already pins through the ARG route for smallstep/certificates. Widen this pattern, or move the pin to the ARG route, before writing a literal of either shape.",
       "managerFilePatterns": [
         "/Dockerfile$/"
       ],
