@@ -296,7 +296,7 @@
       "allowedVersions": "<2.17.0"
     },
     {
-      "description": "Renovate opens no update for cplieger/deadset's starter manifest. Its pinned versions are the versions deadset's convention rows were checked against, and each pinned row installs a committed record, so a pin moves only in the pull request that changes a row's range and records it. deadset's weekly latest run tests every new release. A vulnerability fix still opens a pull request, because Renovate applies vulnerability updates after every package rule. matchRepositories keeps the rule from reaching another repository that holds the same path.",
+      "description": "Renovate opens no routine update for cplieger/deadset's starter manifest. Its pinned versions are the versions deadset's convention rows were checked against, and each pinned row installs a committed record, so a pin moves only in the pull request that changes a row's range and records it. deadset's weekly latest run tests every new release. A vulnerability fix still opens a pull request, because Renovate adds its vulnerability rules after every package rule and they turn the update back on. matchRepositories keeps the rule from reaching another repository that holds the same path.",
       "matchRepositories": [
         "cplieger/deadset"
       ],
