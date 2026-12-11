@@ -296,6 +296,16 @@
       "allowedVersions": "<2.17.0"
     },
     {
+      "description": "Renovate opens no update for cplieger/deadset's starter manifest. Its pinned versions are the versions deadset's convention rows were checked against, and each pinned row installs a committed record, so a pin moves only in the pull request that changes a row's range and records it. deadset's weekly latest run tests every new release. A vulnerability fix still opens a pull request, because Renovate applies vulnerability updates after every package rule. matchRepositories keeps the rule from reaching another repository that holds the same path.",
+      "matchRepositories": [
+        "cplieger/deadset"
+      ],
+      "matchFileNames": [
+        "internal/frontends/js/npm/starters/package.json"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Coalesce same-sweep tool-registry bumps (cplieger/tool-catalog's registries.env pins) into one PR so both registries land in a single publish run. Scoped to minor/patch: a rare registry MAJOR keeps its own PR under the manual major gate, and a digest-only bump (retag) stands alone under the no-automerge alarm below \u2014 neither may hold the other registry's flow hostage in a blocked group branch. Successor of the pre-externalization registry group removed as zero-consumer in 2026-07 \u2014 the consumer is back, now in the publisher repo instead of the app images. matchDepNames keeps it a no-op for every other repo.",
       "matchDepNames": [
         "jdx/mise",
