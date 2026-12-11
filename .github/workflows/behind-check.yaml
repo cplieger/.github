@@ -2,8 +2,8 @@
 # yet. The count runs the script and the config naming the primary from the
 # owner's own ci (scripts/behind_check.py, configs/behind-check.json), checked
 # out at its default branch, because `uses:` takes no expression. The notify job,
-# like ci.yaml, pins cplieger/ci. It keeps one `behind-check` issue open while
-# any are left. In the primary copy the script ends at once with a notice.
+# like ci.yaml, pins cplieger/ci. The count keeps one `behind-check` issue open
+# while any are left. In the primary copy the script ends at once with a notice.
 name: Behind check
 
 on:
@@ -54,13 +54,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          # Matches notify-failure's: an issue the workflow token opens notifies nobody otherwise.
-          ASSIGNEE: ${{ github.repository_owner }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        # cplieger is a person's login: an organisation owner cannot be assigned.
         run: |
           set -euo pipefail
           python3 ci/scripts/behind_check.py --repo "$REPO" --repo-dir repo \
-            --run-url "$RUN_URL" --summary-file "$GITHUB_STEP_SUMMARY" --assignee "$ASSIGNEE"
+            --run-url "$RUN_URL" --summary-file "$GITHUB_STEP_SUMMARY" --assignee cplieger
 
   # `needs:` must list every other job in this workflow.
   notify:
