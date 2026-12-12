@@ -359,10 +359,9 @@
       "allowedVersions": "<0.3.0"
     },
     {
-      "description": "forge-scout and manade stay below github.com/cplieger/forgeapi/v3 v3.0.0-dev.17. That tag rebuilds forgeapi's API on the same module path and removes the creds, families and per-forge client packages, and each of the two still imports some of them, so the update cannot compile. A repository's own renovate.json cannot hold it, because the sync rewrites that file. A repository leaves the list when it moves to the new API by hand: manade at v3.0.0-dev.29, the forgeapi tag that brings the credential track back, forge-scout with its v4 rebuild.",
+      "description": "forge-scout stays below github.com/cplieger/forgeapi/v3 v3.0.0-dev.17. That tag rebuilds forgeapi's API on the same module path and removes the creds, families and per-forge client packages, and forge-scout still imports some of them, so the update cannot compile. A repository's own renovate.json cannot hold it, because the sync rewrites that file. forge-scout leaves the hold with its v4 rebuild, which moves it to the new API by hand.",
       "matchRepositories": [
-        "cplieger/forge-scout",
-        "cplieger/manade"
+        "cplieger/forge-scout"
       ],
       "matchPackageNames": [
         "github.com/cplieger/forgeapi/v3"
