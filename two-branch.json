@@ -97,6 +97,13 @@
       "enabled": false
     },
     {
+      "description": "@cplieger/ui minors stay on dev. ui ships breaking changes in a minor by its written policy, so a minor on main breaks a maintenance line's build. Its patches reach main.",
+      "matchBaseBranches": ["main"],
+      "matchPackageNames": ["@cplieger/ui"],
+      "matchUpdateTypes": ["minor"],
+      "enabled": false
+    },
+    {
       "description": "A tool-registry tag that moved without a version bump (the default.json retag alarm) stays on dev for review.",
       "matchBaseBranches": [
         "main"
