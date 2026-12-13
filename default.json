@@ -23,6 +23,7 @@
   "vulnerabilityAlerts": {
     "enabled": true,
     "automerge": false,
+    "rangeStrategy": "bump",
     "addLabels": [
       "security"
     ]
@@ -181,6 +182,16 @@
         "major"
       ],
       "enabled": false
+    },
+    {
+      "description": "npm overrides entries move their own range floor: an update to a package listed under overrides rewrites the override's range to the new version instead of updating the lockfile inside it. Renovate's in-range lockfile update runs npm install <package>@<version>, which installs the package as a direct dependency, and npm refuses a direct dependency that conflicts with an override of the same package (npm error code EOVERRIDE), so every in-range update of an overridden package failed its artifact update and the whole Renovate run exited 7. Raising the floor instead keeps the override's purpose, which is to exclude the vulnerable versions below it. overrides is the npm manager's depType for an entry under overrides (docs.renovatebot.com/modules/manager/npm, Dependency types). A vulnerability fix takes the same strategy through vulnerabilityAlerts.rangeStrategy above, because Renovate appends its vulnerability rules after these packageRules and their default of update-lockfile would otherwise win.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "overrides"
+      ],
+      "rangeStrategy": "bump"
     },
     {
       "description": "devDependencies use scope 'devdeps' (commit prefix 'chore(devdeps)'): they never ship, so a devDependency-only change neither releases nor gets a release-notes line. Runtime and peer deps keep the default 'deps' scope.",
