@@ -641,6 +641,18 @@
   "customManagers": [
     {
       "customType": "regex",
+      "description": "copy-of markers that pin a npm package's file: cplieger/marotte's static-src/tabs-drag.ts keeps a twin of @cplieger/web-terminal-ui's src/features/tabs/strip.ts, and each twinned declaration carries a `copy-of: @cplieger/web-terminal-ui@<version>/...` marker. cplieger/ci's copy-of check refuses a marker whose version differs from the lockfile's pin while the repository depends on the package, so the marker must move in the same pull request as the npm update. depName is the package, so the web-terminal client pair group takes the marker edit into that pull request, and the pair's main-branch hold in two-branch.json applies to it. Scoped to that one file and package on purpose: a marker naming a package the repository no longer depends on records the version it was copied from, which stays fixed, and a manager over every marker would move it. A second copied package gets its own entry here.",
+      "managerFilePatterns": [
+        "/^static-src/tabs-drag\\.ts$/"
+      ],
+      "matchStrings": [
+        "copy-of: (?<depName>@cplieger/web-terminal-ui)@(?<currentValue>[^/\\s]+)/"
+      ],
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "npm"
+    },
+    {
+      "customType": "regex",
       "description": "Track the go.mod `go` directive so a Go stdlib patch (e.g. GO-2026-5856, the crypto/tls Encrypted Client Hello leak fixed in go1.26.5) flows to every repo. Renovate's built-in gomod manager deliberately leaves the bare `go` directive alone \u2014 it treats `go 1.26.4` as a >= minimum-version constraint (go-mod-directive versioning) and only bumps it when a dependency forces it \u2014 so a stdlib CVE fix never reaches go.mod and the go-ci `govulncheck` step keeps failing until a manual bump (observed 2026-07: go.mod stuck at 1.26.4 across the cplieger repos while the Dockerfile ARG GO_VERSION had already advanced to 1.26.5 via the manager below). The golang-version datasource + the 'golang toolchain' group above land this in the same PR as any Dockerfile GO_VERSION bump; minor/patch auto-merge per the update-type rules, majors gated. Matches only a full `go X.Y.Z` line (the shared convention); a `toolchain goX.Y.Z` line is left to the gomod manager.",
       "managerFilePatterns": [
         "/(^|/)go\\.mod$/"
