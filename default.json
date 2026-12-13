@@ -289,17 +289,6 @@
       "enabled": false
     },
     {
-      "description": "Keep deadset-ts's SvelteKit 2 starter lane on SvelteKit 2. starters/package.json carries the aliases sv-sveltekit-2 and sveltekit-2 so the convention row for SvelteKit 2.x keeps a starter in its own range beside the SvelteKit 3 lane; a major bump would move the lane to 3.x and leave the 2.x row untested. Minor and patch updates still flow. matchDepNames matches the alias keys, which are unique across the cplieger repos.",
-      "matchDepNames": [
-        "sv-sveltekit-2",
-        "sveltekit-2"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "enabled": false
-    },
-    {
       "description": "Hold deadset-ts's Remix 2 starter generator at create-remix 2.16.x. From 2.17 create-remix prints a pointer to React Router and writes no project, so the Remix convention row's starter must come from the last release that writes one. The framework itself (@remix-run/dev) is not held: its pinned version keeps updating and the weekly latest lane installs its newest release. matchDepNames keeps it a no-op for every other repo.",
       "matchDepNames": [
         "create-remix"
@@ -307,12 +296,14 @@
       "allowedVersions": "<2.17.0"
     },
     {
-      "description": "Renovate opens no routine update for cplieger/deadset's starter manifest. Its pinned versions are the versions deadset's convention rows were checked against, and each pinned row installs a committed record, so a pin moves only in the pull request that changes a row's range and records it. deadset's weekly latest run tests every new release. A vulnerability fix still opens a pull request, because Renovate adds its vulnerability rules after every package rule and they turn the update back on. matchRepositories keeps the rule from reaching another repository that holds the same path.",
+      "description": "Renovate opens no routine update for the starter manifests of cplieger/deadset and cplieger/deadset-ts. Their pinned versions are the versions the convention rows were checked against, and each pinned row installs a committed record, so a pin moves only in the pull request that changes a row's range and records it. Each repository's weekly latest run tests every new release. A vulnerability fix still opens a pull request, because Renovate adds its vulnerability rules after every package rule and they turn the update back on. matchRepositories keeps the rule from reaching another repository that holds the same path; each path exists in one of the two repositories only. Remove deadset-ts's entries when that repository is archived.",
       "matchRepositories": [
-        "cplieger/deadset"
+        "cplieger/deadset",
+        "cplieger/deadset-ts"
       ],
       "matchFileNames": [
-        "internal/frontends/js/npm/starters/package.json"
+        "internal/frontends/js/npm/starters/package.json",
+        "starters/package.json"
       ],
       "enabled": false
     },
