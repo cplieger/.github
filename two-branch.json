@@ -118,12 +118,12 @@
       "enabled": false
     },
     {
-      "description": "A git-cliff release asset that changed under the same version (the default.json asset-swap alarm) stays on dev for review.",
+      "description": "A release asset that changed under the same release tag (the default.json github-release-attachments asset-swap alarm) stays on dev for review.",
       "matchBaseBranches": [
         "main"
       ],
-      "matchDepNames": [
-        "orhun/git-cliff"
+      "matchDatasources": [
+        "github-release-attachments"
       ],
       "matchUpdateTypes": [
         "digest"

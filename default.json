@@ -507,11 +507,9 @@
       "automerge": false
     },
     {
-      "description": "Release-asset digest-ONLY updates of the version+sha256 pins (git-cliff's tarball, cosign's cosign-linux-amd64, gitleaks' linux_x64 tarball; same version, different sha) must never auto-merge: an asset whose digest changes without a version bump is exactly the release-asset-replacement event the pinned sha exists to catch \u2014 auto-merging it would ratify the swap unreviewed. Version bumps (which carry their new digest in the same PR) keep the normal minor/patch auto-merge; only the bare digest change is gated. Placed last so automerge=false wins the rule merge.",
-      "matchDepNames": [
-        "orhun/git-cliff",
-        "sigstore/cosign",
-        "gitleaks/gitleaks"
+      "description": "Release-asset digest-ONLY updates of a github-release-attachments pin (same release tag, different sha256) must never auto-merge: an asset whose digest changes without a version bump is exactly the release-asset-replacement event the pinned sha exists to catch, and auto-merging it would ratify the swap unreviewed. Version bumps, which carry their new digests in the same PR, keep the normal minor/patch auto-merge. Placed after the routine automerge rule at the top of this list so automerge=false wins the rule merge.",
+      "matchDatasources": [
+        "github-release-attachments"
       ],
       "matchUpdateTypes": [
         "digest"
@@ -564,30 +562,16 @@
         "github.com/cplieger/go/ownersock"
       ],
       "allowedVersions": "!/^v?1\\.0\\.0$/"
+    },
+    {
+      "description": "lychee tags the binary `lychee-vX.Y.Z` and the library `lychee-lib-vX.Y.Z` in one repository: read only the binary's tags.",
+      "matchDepNames": [
+        "lycheeverse/lychee"
+      ],
+      "versioning": "regex:^lychee-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     }
   ],
   "customDatasources": {
-    "git-cliff": {
-      "defaultRegistryUrlTemplate": "https://api.github.com/repos/orhun/git-cliff/releases?per_page=100",
-      "format": "json",
-      "transformTemplates": [
-        "{ \"releases\": [$[prerelease = false and draft = false].($tag := tag_name; $t := assets[digest != null and name = \"git-cliff-\" & $substring($tag, 1) & \"-x86_64-unknown-linux-gnu.tar.gz\"]; $count($t) = 1 ? { \"version\": $tag, \"digest\": $substringAfter($t.digest, \"sha256:\") })] }"
-      ]
-    },
-    "cosign": {
-      "defaultRegistryUrlTemplate": "https://api.github.com/repos/sigstore/cosign/releases?per_page=100",
-      "format": "json",
-      "transformTemplates": [
-        "{ \"releases\": [$[prerelease = false and draft = false].($t := assets[digest != null and name = \"cosign-linux-amd64\"]; $count($t) = 1 ? { \"version\": tag_name, \"digest\": $substringAfter($t.digest, \"sha256:\") })] }"
-      ]
-    },
-    "gitleaks": {
-      "defaultRegistryUrlTemplate": "https://api.github.com/repos/gitleaks/gitleaks/releases?per_page=100",
-      "format": "json",
-      "transformTemplates": [
-        "{ \"releases\": [$[prerelease = false and draft = false].($tag := tag_name; $t := assets[digest != null and name = \"gitleaks_\" & $substring($tag, 1) & \"_linux_x64.tar.gz\"]; $count($t) = 1 ? { \"version\": $tag, \"digest\": $substringAfter($t.digest, \"sha256:\") })] }"
-      ]
-    },
     "kiro-cli": {
       "defaultRegistryUrlTemplate": "https://desktop-release.q.us-east-1.amazonaws.com/index.json",
       "format": "json",
@@ -760,38 +744,13 @@
     },
     {
       "customType": "regex",
-      "description": "git-cliff version + tarball sha256 pinned as a pair at every install site in cplieger/ci (workflows + the git-cliff-version composite action). Pairs with the git-cliff customDatasource above, which maps each GitHub release to {version, digest} by exact x86_64-gnu tarball asset name (requiring exactly one match, so sidecar .sig/.sha512 assets and API ordering cannot mis-select) \u2014 so a version bump updates BOTH lines together and the sha256sum -c gates at the install sites never go stale (the same auto-update model as the kiro-cli and golang toolchain sha pins). Filtering drops prereleases, drafts, and releases whose asset carries digest=null (pre-2025 releases predating GitHub's asset-digest rollout). Known horizon: the datasource sees the newest 100 releases in one page; a pinned version older than that loses same-version digest-change detection (version bumps still flow from the newer releases on the page). Matches shell (CLIFF_VERSION=v\u2026) and YAML-env (CLIFF_VERSION: v\u2026) styles; the generic workflow tool-pin manager above cannot double-match these sites because its datasource character class rejects the dot in custom.git-cliff. The cplieger/ci contract probe (scripts/test-cliff-bump-semantics.sh) mirrors this manager's block shape \u2014 keep them in sync.",
+      "description": "Release-asset sha256 pins beside a tool's version in cplieger/ci's scripts/install-tool.sh, which installs every GitHub release binary ci downloads (actionlint, shellcheck, shfmt, lychee, golangci-lint, promtool, lokitool, git-cliff, gitleaks, oras, cosign, cue): a `# renovate: datasource=github-release-attachments depName=<owner/repo>` marker followed by `<TOOL>_SHA256_<OS>_<ARCH>=<64-hex> # <release tag>`. currentValue is the trailer tag, currentDigest the asset's sha256; Renovate's github-release-attachments datasource finds the asset with that digest in the current release and digests the same-named asset of the new one. The depName equals the version line's (tracked by the workflow + composite-action tool-pin manager above, whose next-line VERSION requirement cannot match a sha line), so every digest lands in the version's branch. cplieger/ci's scripts/test_install_tool.py (DIGEST_PIN) mirrors this shape and fails a trailer that differs from the version; keep the two in sync. re2-safe.",
       "managerFilePatterns": [
-        "/^\\.github/workflows/.+\\.ya?ml$/",
-        "/(^|/)action\\.ya?ml$/"
+        "/\\.sh$/"
       ],
       "matchStrings": [
-        "#\\s*renovate:\\s*datasource=(?<datasource>custom\\.git-cliff)\\s+depName=(?<depName>[^\\s]+)\\s*\\n\\s*CLIFF_VERSION[=:]\\s*['\"]?(?<currentValue>[^'\"\\s]+)['\"]?\\s*\\n\\s*CLIFF_SHA256[=:]\\s*['\"]?(?<currentDigest>[a-f0-9]{64})"
-      ],
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "description": "cosign version + cosign-linux-amd64 sha256 pinned as a pair in the cplieger/ci workflow whose jobs may run on a self-hosted pool runner (security-scan.yaml). Those jobs download the binary and check it with sha256sum -c instead of running sigstore/cosign-installer, whose script needs envsubst, which a runner built from GitHub's runner container image lacks. Pairs with the cosign customDatasource above, which maps each GitHub release to {version, digest} by the exact cosign-linux-amd64 asset name (requiring exactly one match), so a version bump updates BOTH lines together and the install gates never go stale (the git-cliff model). Filtering drops prereleases, drafts and assets with digest=null. Same 100-release horizon as git-cliff. The generic workflow tool-pin manager cannot double-match these sites because its datasource character class rejects the dot in custom.cosign; the cosign-installer sites keep datasource=github-releases and stay with it. cplieger/ci's scripts/test_root_free_installs.py (COSIGN_PIN) mirrors this manager's block shape \u2014 keep them in sync.",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/.+\\.ya?ml$/"
-      ],
-      "matchStrings": [
-        "#\\s*renovate:\\s*datasource=(?<datasource>custom\\.cosign)\\s+depName=(?<depName>[^\\s]+)\\s*\\n\\s*COSIGN_VERSION[=:]\\s*['\"]?(?<currentValue>[^'\"\\s]+)['\"]?\\s*\\n\\s*COSIGN_SHA256[=:]\\s*['\"]?(?<currentDigest>[a-f0-9]{64})"
-      ],
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "description": "gitleaks version + linux_x64 tarball sha256 pinned as a pair at every gitleaks install site in cplieger/ci (ci.yaml's working-tree secret scan, which gates every consumer's required ci / validate check, security-scan.yaml's advisory history scan, and go-ci.yaml's install-gitleaks step, which puts the CLI on PATH for a module whose tests run it). Those sites download the release tarball and check it with sha256sum -c, so an unverified secret scanner never decides whether secrets are reported. Pairs with the gitleaks customDatasource above, which maps each GitHub release to {version, digest} by the exact gitleaks_<version>_linux_x64.tar.gz asset name (requiring exactly one match, so the checksums file and any other sidecar asset cannot mis-select), so a version bump updates BOTH lines together and the install gates never go stale (the git-cliff and cosign model). Filtering drops prereleases, drafts and assets with digest=null. Same 100-release horizon as git-cliff. The pin is spelled LEAKS_VERSION, NOT GITLEAKS_VERSION: the gitleaks-action scanner manager above matches GITLEAKS_VERSION[=:] with a bare-version extractVersionTemplate, and on a v-prefixed pin the two would fight over the same line. The generic workflow tool-pin manager cannot double-match these sites either, because its datasource character class rejects the dot in custom.gitleaks. cplieger/ci's scripts/test_root_free_installs.py (GITLEAKS_PIN) mirrors this manager's block shape, and its one-version guard in scripts/test_go_gitleaks.py reads every site through it; keep the three in sync.",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/.+\\.ya?ml$/",
-        "/(^|/)action\\.ya?ml$/"
-      ],
-      "matchStrings": [
-        "#\\s*renovate:\\s*datasource=(?<datasource>custom\\.gitleaks)\\s+depName=(?<depName>[^\\s]+)\\s*\\n\\s*LEAKS_VERSION[=:]\\s*['\"]?(?<currentValue>[^'\"\\s]+)['\"]?\\s*\\n\\s*LEAKS_SHA256[=:]\\s*['\"]?(?<currentDigest>[a-f0-9]{64})"
-      ],
-      "versioningTemplate": "semver"
+        "#\\s*renovate:\\s*datasource=(?<datasource>github-release-attachments)\\s+depName=(?<depName>\\S+)\\s*\\n[A-Z_]+_SHA256_[A-Z0-9_]+=(?<currentDigest>[a-f0-9]{64})\\s+#\\s*(?<currentValue>\\S+)"
+      ]
     },
     {
       "customType": "regex",
