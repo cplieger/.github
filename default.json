@@ -254,15 +254,25 @@
       "separateMultipleMajor": false
     },
     {
-      "description": "Group the change feed's three pins (the Go modules github.com/cplieger/go/sse/v2 and github.com/cplieger/bolttable, and the npm package @cplieger/sse) into ONE branch across every update type, so a feed frame's encoder and its parser move in one PR. An app takes the encoder from go.mod (sse/v2/feedwire, which bolttable's change feed and the generated client both read through the module graph) and the parser from package.json (@cplieger/sse/feed), so a bump of one side alone builds an app whose server writes one feed format while its pages parse another. bolttable is in the group because an app that reaches sse only through bolttable gets no sse update of its own to group. This rule sits after 'Go dependencies' so its groupName wins for the two Go modules. separateMajorMinor and separateMultipleMajor are false for the same reason as the pairs above: a major on one side with a minor on the other would otherwise split into two branches. The grouping is a convenience; createFeed's FeedVersionMismatch throw is what catches a drift it misses.",
+      "description": "Group the change feed's pins (the Go modules github.com/cplieger/go/sse and github.com/cplieger/bolttable at every major path, and the npm package @cplieger/sse) into ONE branch across every update type, so a feed frame's encoder and its parser move in one PR. An app takes the encoder from go.mod (sse's feedwire package, which bolttable's change feed and the generated client both read through the module graph) and the parser from package.json (@cplieger/sse/feed), so a bump of one side alone builds an app whose server writes one feed format while its pages parse another. bolttable is in the group because an app that reaches sse only through bolttable gets no sse update of its own to group. The Go names are regexes over the /vN suffix, so a new major path joins the group without an edit here. This rule sits after 'Go dependencies' so its groupName wins for the Go modules. separateMajorMinor and separateMultipleMajor are false for the same reason as the pairs above: a major on one side with a minor on the other would otherwise split into two branches. The grouping is a convenience; createFeed's FeedVersionMismatch throw is what catches a drift it misses.",
       "matchDepNames": [
-        "github.com/cplieger/go/sse/v2",
-        "github.com/cplieger/bolttable",
+        "/^github\\.com/cplieger/go/sse(/v[0-9]+)?$/",
+        "/^github\\.com/cplieger/bolttable(/v[0-9]+)?$/",
         "@cplieger/sse"
       ],
       "groupName": "sse wire",
       "separateMajorMinor": false,
       "separateMultipleMajor": false
+    },
+    {
+      "description": "Never offer a bolttable major as an update. A bolttable major is a new module path with a new store format and no migration, so moving to it is an app rebuild that reseeds its store, done in that app's own PR; a Renovate PR that rewrites the import path can only go red. Minor and patch updates within a major stay on. This rule sits after the 'sse wire' group so it wins there too.",
+      "matchDepNames": [
+        "/^github\\.com/cplieger/bolttable(/v[0-9]+)?$/"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
     },
     {
       "description": "The API layer's libraries each move in their own pull request, merged by hand: httpwire (Go, a later major's path and npm), wiregen and access (Go, its nested modules and npm). Each dev tag can change an app's wire contract, so the owner's rule is to pin one exact dev tag and upgrade on purpose after reading its Upgrading note. groupName null takes them out of the 'Go dependencies' group (an app's grouped bump otherwise fails on one of them and holds every other update), and automerge false overrides the routine automerge at the top of this file. This rule sits after 'Go dependencies' so its groupName wins.",
