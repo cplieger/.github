@@ -376,6 +376,28 @@
       "allowedVersions": "<3.0.0-dev.17"
     },
     {
+      "description": "Outside cplieger/go, on dev, a direct requirement of httpserver or jsonx (the Go modules github.com/cplieger/go/httpserver and github.com/cplieger/go/jsonx, at every major path) moves in one pull request with the other, so a consumer can take the httpserver release built on a new jsonx major path together with its own move to that path. separateMajorMinor and separateMultipleMajor are false so that a jsonx major and an httpserver pre-release share one branch; a branch that carries a major waits for a hand merge, and the update of the other module waits with it. With separateMajorMinor false Renovate offers only the newest version, so the rule leaves out main and indirect requirements, where majors are off: there the newer major would hide the update that is allowed. The names are regexes over the /vN suffix, as in the sse wire group, so a new major path joins without an edit here. In cplieger/go the batch in default.json already moves both.",
+      "matchRepositories": [
+        "!cplieger/go"
+      ],
+      "matchBaseBranches": [
+        "dev"
+      ],
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDepTypes": [
+        "require"
+      ],
+      "matchDepNames": [
+        "/^github\\.com/cplieger/go/httpserver(/v[0-9]+)?$/",
+        "/^github\\.com/cplieger/go/jsonx(/v[0-9]+)?$/"
+      ],
+      "groupName": "httpserver and jsonx",
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false
+    },
+    {
       "description": "Renovate opens no pull request on subflux's main. subflux is a dev-only repository by the user's ruling: it publishes no stable release, nothing merges into its main again, and main is deleted at its move. An update on main would wait red forever. Its dev branch keeps every rule. This rule goes when ci's dev-only support gives subflux no two-branch delta at all.",
       "matchRepositories": [
         "cplieger/subflux"
