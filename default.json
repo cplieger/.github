@@ -150,7 +150,7 @@
       "groupName": null
     },
     {
-      "description": "First-party library updates (cplieger Go modules and @cplieger npm packages) open and update only in a window every three hours, so the dev tags a library cuts between two windows reach each consumer as one update instead of one pull request run per tag. updateNotScheduled false keeps an open pull request unchanged between windows, where it would otherwise be rebased onto each newer tag. Merging is not scheduled: a green pull request still merges at once. Measured on 10 Dec, the three-hour window turns httpwire's 9 dev tags of the day into 6 updates, httpserver's 7 into 5 and envx's 6 into 4. A consumer that needs a tag sooner moves its pin by hand. The resident Renovate runs hourly, so each window holds one full run. cplieger/go is the exception: there Renovate merges only from 00:00 to 05:59 Paris time (two-branch.json), and its own Go module updates open in those hours instead (the rule below).",
+      "description": "First-party library updates (cplieger Go modules and @cplieger npm packages) open and update only in a window every three hours, so the dev tags a library cuts between two windows reach each consumer as one update instead of one pull request run per tag. updateNotScheduled false keeps an open pull request unchanged between windows, where it would otherwise be rebased onto each newer tag. Merging is not scheduled: a green pull request still merges at once. Measured on 10 Dec, the three-hour window turns httpwire's 9 dev tags of the day into 6 updates, httpserver's 7 into 5 and envx's 6 into 4. A consumer that needs a tag sooner moves its pin by hand. The resident Renovate runs hourly, so each window holds one full run. cplieger/go is the exception: there Renovate merges only at night, Paris time (two-branch.json), and its own Go module updates open from 00:00 to 05:59 instead (the rule below).",
       "matchPackageNames": [
         "github.com/cplieger/**",
         "@cplieger/**"
@@ -161,7 +161,7 @@
       "updateNotScheduled": false
     },
     {
-      "description": "In cplieger/go, the updates of cplieger's own Go modules are batched into one pull request that opens, updates and merges only from 00:00 to 05:59 Paris time, and Renovate handles it before the other updates of each run. cplieger/go releases all its nested modules from one queue on dev, and each merge starts a release run, so one pull request per module kept that queue busy all day. A major update, and the modules that a later rule groups or splits on purpose (sse wire, the API layer, toolbelt), still get pull requests of their own. The cost of the batch is the one the groupName null rule above names: a module tag that does not build holds the whole batch until the module that requires it is fixed or that pin is moved by hand. When updates merge on dev in this repository is set in two-branch.json.",
+      "description": "In cplieger/go, the updates of cplieger's own Go modules are batched into one pull request. cplieger/go releases all its nested modules from one queue on dev, and each merge starts a release run, so one pull request per module kept that queue busy all day. These updates normally open and update only from 00:00 to 05:59 Paris time, and two-branch.json sets when they merge on dev. Majors of these modules stay out of the batch and share one pull request that waits for a hand merge. The modules that a later rule groups or splits on purpose keep their own pull requests in the same hours: the sse wire group, and the API layer, whose updates each get a pull request merged by hand. The cost of the batch is the one the groupName null rule above names: a module tag that does not build holds the whole batch until the module that requires it is fixed or that pin is moved by hand.",
       "matchRepositories": [
         "cplieger/go"
       ],
@@ -174,8 +174,7 @@
       "groupName": "cplieger Go modules",
       "schedule": [
         "* 0-5 * * *"
-      ],
-      "prPriority": 5
+      ]
     },
     {
       "description": "Keep indirect (transitive) Go modules updated. Renovate disables indirect gomod updates by default; re-enabling stops transitive deps (e.g. golang.org/x/* pulled via go-pkcs12 / filippo.io/age) from silently rotting into CVEs. Folds into the 'Go dependencies' group and minor/patch auto-merge above.",
