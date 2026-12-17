@@ -386,6 +386,35 @@
       "enabled": false
     },
     {
+      "description": "In cplieger/go, Renovate merges into dev only at night, Paris time, and merges itself instead of arming GitHub's auto-merge, because cplieger/go releases all its nested modules from one queue on dev and daytime update merges kept the repository's own changes waiting for their tags. GitHub's auto-merge is armed when a pull request opens and does not read automergeSchedule, so platformAutomerge is false. Every update that merges unattended merges from 04:00 to 05:59 here, and the next rule gives the batch of cplieger's own Go modules the hours from 00:00 too. A merge ends the pass over the branches and Renovate then runs the repository once more, so up to two pull requests merge per hourly run. An update whose own schedule leaves out those two hours while updateNotScheduled is false, as default.json sets for cplieger's npm packages, is not processed then and so never merges unattended here. Vulnerability fixes are unchanged: cplieger/ci's hourly release-maintenance job arms them.",
+      "matchRepositories": [
+        "cplieger/go"
+      ],
+      "matchBaseBranches": [
+        "dev"
+      ],
+      "platformAutomerge": false,
+      "automergeSchedule": [
+        "* 4-5 * * *"
+      ]
+    },
+    {
+      "description": "In cplieger/go, the batch of cplieger's own Go modules (the group default.json names 'cplieger Go modules') may merge on dev from 00:00 to 05:59, and its priority puts it ahead of every update but vulnerability fixes in each run. Every merge into dev starts a release run, and the module tags it cuts update the batch and restart its checks, so the hours from 00:00 to 03:59 are kept for the batch: the day's tags reach it in the first run of the night, and its checks can finish before any other update merges. The rule matches the group by its name, so a module that a later rule puts in a group of its own, such as sse wire, merges with the other updates from 04:00.",
+      "matchRepositories": [
+        "cplieger/go"
+      ],
+      "matchBaseBranches": [
+        "dev"
+      ],
+      "matchJsonata": [
+        "groupName = 'cplieger Go modules'"
+      ],
+      "automergeSchedule": [
+        "* 0-5 * * *"
+      ],
+      "prPriority": 5
+    },
+    {
       "description": "No lock file maintenance on main: no published artifact resolves its dependencies from a lockfile, so a lockfile-only change would ship nothing.",
       "matchBaseBranches": [
         "main"
