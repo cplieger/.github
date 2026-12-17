@@ -49,5 +49,6 @@ The reusable workflows and the lint and format configs the repositories share li
 - On `main`, updates of the `ghcr.io/actions/actions-runner` base image, minor versions included, skip the Saturday pull request and open as soon as they are released. GitHub stops sending jobs to a self-hosted runner that has not taken a new runner release within 30 days. After a critical security release, it pauses jobs to older runners at once.
 - Vulnerability fixes open on both branches at once. Besides `security`, each one gets a label naming its update type, such as `security-patch`. A Go toolchain minor version gets `security-major`.
 - On both branches, an fclones or ripgrep update also rewrites the crate license files under `licenses/crates/` in the same commit, so the image build accepts it without a manual step.
+- In `cplieger/go`, Renovate merges into `dev` only between 00:00 and 05:59 Paris time, up to one pull request per hourly run, and batches the updates of cplieger's own Go modules into one pull request that opens and merges in those hours. The repository releases all its modules from one queue on `dev`, so daytime merges of updates kept its own changes waiting for their releases.
 
 This project was built with AI assistance. The human maintainer defines architecture, supervises implementation, and makes all final decisions.

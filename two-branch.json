@@ -386,6 +386,19 @@
       "enabled": false
     },
     {
+      "description": "In cplieger/go, Renovate merges into dev only from 00:00 to 05:59 Paris time, and merges itself instead of arming GitHub's auto-merge, because cplieger/go releases all its nested modules from one queue on dev and daytime update merges kept the repository's own changes waiting for their tags. GitHub's auto-merge is armed when a pull request opens and does not read automergeSchedule, so platformAutomerge is false. Renovate then merges up to one green pull request per hourly run inside those hours, because a merge ends the run. Updates open and update as default.json decides, so most finish their checks before the window. Vulnerability fixes are unchanged: cplieger/ci's hourly release-maintenance job arms them.",
+      "matchRepositories": [
+        "cplieger/go"
+      ],
+      "matchBaseBranches": [
+        "dev"
+      ],
+      "platformAutomerge": false,
+      "automergeSchedule": [
+        "* 0-5 * * *"
+      ]
+    },
+    {
       "description": "No lock file maintenance on main: no published artifact resolves its dependencies from a lockfile, so a lockfile-only change would ship nothing.",
       "matchBaseBranches": [
         "main"
