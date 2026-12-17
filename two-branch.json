@@ -324,7 +324,7 @@
       "enabled": false
     },
     {
-      "description": "Renovate opens no pull request for deadset's first-party pins inside the three deadset repositories. deadset refuses an analyzer whose report schema it does not accept and ends with exit 3, so the three products move as one set, which the orchestrator pins in a release round; a lone Renovate bump here could cut a product dev tag outside that set. cplieger/ci carries the three pins into every repository's dead-code check, where its deadset-canary job proves each set before the grouped pull request auto-merges. Other dependencies of these repositories, such as github.com/cplieger/go/filesafe, stay on Renovate.",
+      "description": "Renovate opens no pull request for deadset's first-party pins inside the three deadset repositories. deadset refuses an analyzer whose report schema it does not accept and ends with exit 3, so the three products move as one set, which the orchestrator pins in a release round; a lone Renovate bump here could cut a product dev tag outside that set. cplieger/ci carries the three pins into every repository's dead-code check, where its deadset-canary job proves each set before the grouped pull request auto-merges. Other dependencies of cplieger/deadset, such as github.com/cplieger/go/filesafe, stay on Renovate; deadset-go and deadset-ts take no routine update at all (default.json, hotfix-only).",
       "matchRepositories": [
         "cplieger/deadset",
         "cplieger/deadset-go",
