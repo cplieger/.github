@@ -587,6 +587,15 @@
         "lycheeverse/lychee"
       ],
       "versioning": "regex:^lychee-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "description": "Renovate opens no update in cplieger/deadset-go, cplieger/deadset-spec and cplieger/deadset-ts. cplieger/deadset replaced all three, which stay writable for hotfixes until they are archived, and their routine updates made about 500 chore commits a month. cplieger/ci's sync gives them nothing either (HOTFIX_ONLY_REPOS in its scripts/release_channels.py). A vulnerability fix still opens a pull request, because Renovate adds its vulnerability rules after every package rule and they turn the update back on, so a security fix stays in reach of a hotfix. The rule is the last one here, and two-branch.json turns on only Dockerfile image minors, which these repositories do not have. Remove it, and the entries of these repositories in other rules, when they are archived.",
+      "matchRepositories": [
+        "cplieger/deadset-go",
+        "cplieger/deadset-spec",
+        "cplieger/deadset-ts"
+      ],
+      "enabled": false
     }
   ],
   "customDatasources": {
