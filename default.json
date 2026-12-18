@@ -140,7 +140,7 @@
       ]
     },
     {
-      "description": "Each first-party Go module moves in its own pull request, at every update type. A first-party dev tag can break its consumers as a major does, so in one shared group the first tag that does not build holds every other bump: cplieger/go#566 grouped httpclient v2, httpserver v3 and ssrf v2 across seven modules, went red and was closed unmerged; cplieger/docker-renovate-scheduler#1994 grouped envx v3, httpserver v3 and scheduler v3 into a branch that did not compile; and forgeapi/v3 v3.0.0-dev.17, which removes the creds package, kept manade's whole Go group red while its consumers held it, with Renovate regrouping the other bumps into it after each split. groupName null takes first-party modules out of the group, so a held module's pull request stays red alone while the others merge; third-party Go updates stay grouped. postUpdateOptions is left to 'Go dependencies', so gomodTidy and gomodUpdateImportPaths still rewrite each split major's import paths. This rule sits right after 'Go dependencies' and before every deliberate group, so a later rule's groupName wins for its members: the sse wire and toolbelt groups keep a first-party Go module with its partners. In cplieger/go they move in one batch instead, by a rule below.",
+      "description": "Each first-party Go module moves in its own pull request, at every update type. A first-party dev tag can break its consumers as a major does, so in one shared group the first tag that does not build holds every other bump: cplieger/go#566 grouped httpclient v2, httpserver v3 and ssrf v2 across seven modules, went red and was closed unmerged; cplieger/docker-renovate-scheduler#1994 grouped envx v3, httpserver v3 and scheduler v3 into a branch that did not compile; and forgeapi/v3 v3.0.0-dev.17, which removes the creds package, kept manade's whole Go group red while its consumers held it, with Renovate regrouping the other bumps into it after each split. groupName null takes first-party modules out of the group, so a held module's pull request stays red alone while the others merge; third-party Go updates stay grouped. postUpdateOptions is left to 'Go dependencies', so gomodTidy and gomodUpdateImportPaths still rewrite each split major's import paths. This rule sits right after 'Go dependencies' and before every deliberate group, so a later rule's groupName wins for its members: the sse wire and toolbelt groups keep a first-party Go module with its partners. In cplieger/go and in the library repositories they move in one batch instead, by the rules below.",
       "matchManagers": [
         "gomod"
       ],
@@ -150,7 +150,7 @@
       "groupName": null
     },
     {
-      "description": "First-party library updates (cplieger Go modules and @cplieger npm packages) open and update only in a window every three hours, so the dev tags a library cuts between two windows reach each consumer as one update instead of one pull request run per tag. updateNotScheduled false keeps an open pull request unchanged between windows, where it would otherwise be rebased onto each newer tag. Merging is not scheduled: a green pull request still merges at once. Measured on 10 Dec, the three-hour window turns httpwire's 9 dev tags of the day into 6 updates, httpserver's 7 into 5 and envx's 6 into 4. A consumer that needs a tag sooner moves its pin by hand. The resident Renovate runs hourly, so each window holds one full run. cplieger/go is the exception: there Renovate merges only at night, Paris time (two-branch.json), and its own Go module updates open from 00:00 to 05:59 instead (the rule below).",
+      "description": "First-party library updates (cplieger Go modules and @cplieger npm packages) open and update only in a window every three hours, so the dev tags a library cuts between two windows reach each consumer as one update instead of one pull request run per tag. updateNotScheduled false keeps an open pull request unchanged between windows, where it would otherwise be rebased onto each newer tag. Merging is not scheduled: a green pull request still merges at once. Measured on 10 Dec, the three-hour window turns httpwire's 9 dev tags of the day into 6 updates, httpserver's 7 into 5 and envx's 6 into 4. A consumer that needs a tag sooner moves its pin by hand. The resident Renovate runs hourly, so each window holds one full run. Two rules below make the exceptions. In cplieger/go, Renovate merges only at night, Paris time (two-branch.json), and its own Go module updates open from 00:00 to 05:59 instead. In the library repositories, every first-party update on dev opens in one batch from 05:00 to 05:59.",
       "matchPackageNames": [
         "github.com/cplieger/**",
         "@cplieger/**"
@@ -174,6 +174,32 @@
       "groupName": "cplieger Go modules",
       "schedule": [
         "* 0-5 * * *"
+      ]
+    },
+    {
+      "description": "In the library repositories, every first-party update (cplieger Go modules and @cplieger npm packages) on dev is batched into one pull request a day. A library merge that changes what it ships cuts a dev tag that the other first-party repositories take, and one pull request per sibling tag kept the libraries' CI busy all day: from 10 to 16 Dec Renovate opened 860 pull requests with cplieger in the title in these 13 repositories, about 123 a day. These updates open and update only from 05:00 to 05:59 Paris time, so one hourly run takes the day's versions and a tag cut later that night waits for the next day; the hours before are cplieger/go's batch's (the rule above). The batch merges once its checks pass, like any routine update. Applications are not listed: they keep taking the newest first-party version within three hours (the rule above), so a fix reaches the deployments that test it, and an application that reaches a sibling only through a library takes that sibling's update on the same window, since indirect Go modules are updated too (a rule below). Majors stay out of the batch and share one pull request that waits for a hand merge. The updates that a later rule groups or splits on purpose keep their own pull requests in the same hour: the web client set, the sse wire group and, on dev, httpserver with jsonx (two-branch.json) carry their majors with them, the API layer's updates each get a pull request merged by hand, and the toolbelt pair moves together. The cost is the one the groupName null rule above names: a tag that does not build holds the day's batch until the library is fixed or that pin is moved by hand. On main the weekly group (two-branch.json) still collects these updates on Saturdays, and vulnerability fixes open at once on both branches, outside any batch.",
+      "matchRepositories": [
+        "cplieger/access",
+        "cplieger/arrapi",
+        "cplieger/bolttable",
+        "cplieger/deadset",
+        "cplieger/forgeapi",
+        "cplieger/jellyapi",
+        "cplieger/langtag",
+        "cplieger/plexapi",
+        "cplieger/reactive",
+        "cplieger/toolbelt",
+        "cplieger/ui",
+        "cplieger/web-terminal-engine",
+        "cplieger/web-terminal-ui"
+      ],
+      "matchPackageNames": [
+        "github.com/cplieger/**",
+        "@cplieger/**"
+      ],
+      "groupName": "cplieger first-party",
+      "schedule": [
+        "* 5 * * *"
       ]
     },
     {
