@@ -153,14 +153,14 @@
       "groupName": null
     },
     {
-      "description": "A first-party Go module's own pull request names the module by its path under github.com/cplieger, which shortens the pull request title, and so the squash commit subject, by 27 characters: 'update go/httpserver/v3 to v3.0.0-dev.100' instead of 'update module github.com/cplieger/go/httpserver/v3 to v3.0.0-dev.100'. A grouped pull request keeps its group's name.",
-      "matchManagers": [
-        "gomod"
+      "description": "Individual updates from the go datasource name a first-party module by its lookup path under github.com/cplieger/, which shortens the pull request title and the squash commit subject: 'update toolbelt/v3 to v3.16.0-dev.163' instead of 'update module github.com/cplieger/toolbelt/v3 to v3.16.0-dev.163'. This covers go.mod requirements and the pins custom managers read with datasource go. When Renovate applies group settings, the title uses the group name.",
+      "matchDatasources": [
+        "go"
       ],
       "matchPackageNames": [
         "github.com/cplieger/**"
       ],
-      "commitMessageTopic": "{{{replace '^github\\.com/cplieger/' '' depName}}}"
+      "commitMessageTopic": "{{{replace '^[^/]+/[^/]+/' '' packageName}}}"
     },
     {
       "description": "First-party library updates (cplieger Go modules and @cplieger npm packages) open and update only in a window every three hours, so the dev tags a library cuts between two windows reach each consumer as one update instead of one pull request run per tag. updateNotScheduled false keeps an open pull request unchanged between windows, where it would otherwise be rebased onto each newer tag. Merging is not scheduled: a green pull request still merges at once. Measured on 10 Dec, the three-hour window turns httpwire's 9 dev tags of the day into 6 updates, httpserver's 7 into 5 and envx's 6 into 4. A consumer that needs a tag sooner moves its pin by hand. The resident Renovate runs hourly, so each window holds one full run. Two rules below make the exceptions. In cplieger/go, Renovate merges only at night, Paris time (two-branch.json), and its own Go module updates open from 00:00 to 05:59 instead. In the library repositories, every first-party update on dev opens in one batch from 05:00 to 05:59.",
