@@ -17,6 +17,8 @@
     "**/test/**",
     "**/tests/**",
     "**/__fixtures__/**",
+    "**/.mise/locks/**",
+    "**/.config/mise/locks/**",
     "**/fixtures/**",
     "**/testdata/**"
   ],
@@ -649,21 +651,39 @@
     "managerFilePatterns": [
       "/(^|/)[^/]+\\.compose\\.ya?ml$/"
     ],
-    "description": "config:recommended's :ignoreModulesAndTests skips every package file under examples/, test(s)/ and __fixtures__/. ignorePaths is not mergeable, so a manager-level list replaces the global one for that manager only: compose files and Dockerfiles under those folders are bumped, every other manager keeps the global ignore. cplieger/docs ships its tested examples under examples/ and the images its tests boot under tests/, some in files named <part>.compose.yaml, which the default compose pattern misses; its drift check fails when a guide's copy and the example differ, and the docs/*.md custom manager below bumps the copy in the same branch. No other repo has a compose file or Dockerfile under those folders.",
+    "description": "ignorePaths is not mergeable, so this list replaces the global one for this manager: it is the global list without examples/, test(s)/, __tests__/ and __fixtures__/, so compose files and Dockerfiles under those folders are bumped. cplieger/docs ships its tested examples under examples/ and the images its tests boot under tests/, some in files named <part>.compose.yaml, which the default compose pattern misses; its drift check fails when a guide's copy and the example differ, and the docs/*.md custom manager below bumps the copy in the same branch. No other repo has a compose file or Dockerfile under those folders.",
     "ignorePaths": [
       "**/node_modules/**",
       "**/bower_components/**",
       "**/vendor/**",
+      "**/.mise/locks/**",
+      "**/.config/mise/locks/**",
       "**/fixtures/**",
       "**/testdata/**"
     ]
   },
   "dockerfile": {
-    "description": "config:recommended's :ignoreModulesAndTests skips every package file under examples/, test(s)/ and __fixtures__/. ignorePaths is not mergeable, so a manager-level list replaces the global one for that manager only: compose files and Dockerfiles under those folders are bumped, every other manager keeps the global ignore. cplieger/docs ships its tested examples under examples/ and the images its tests boot under tests/; its drift check fails when a guide's copy and the example differ, and the docs/*.md custom manager below bumps the copy in the same branch. No other repo has a compose file or Dockerfile under those folders.",
+    "description": "ignorePaths is not mergeable, so this list replaces the global one for this manager: it is the global list without examples/, test(s)/, __tests__/ and __fixtures__/, so compose files and Dockerfiles under those folders are bumped. cplieger/docs ships its tested examples under examples/ and the images its tests boot under tests/; its drift check fails when a guide's copy and the example differ, and the docs/*.md custom manager below bumps the copy in the same branch. No other repo has a compose file or Dockerfile under those folders.",
     "ignorePaths": [
       "**/node_modules/**",
       "**/bower_components/**",
       "**/vendor/**",
+      "**/.mise/locks/**",
+      "**/.config/mise/locks/**",
+      "**/fixtures/**",
+      "**/testdata/**"
+    ]
+  },
+  "nuget": {
+    "description": "config:recommended's :ignoreModulesAndTests gives nuget a list of its own that keeps test/, tests/ and __tests__/ in, since a .NET test project carries real dependencies, and that list replaces the global one for nuget. This is that list plus fixtures and testdata, so a project file kept as test input is not read.",
+    "ignorePaths": [
+      "**/node_modules/**",
+      "**/bower_components/**",
+      "**/vendor/**",
+      "**/examples/**",
+      "**/__fixtures__/**",
+      "**/.mise/locks/**",
+      "**/.config/mise/locks/**",
       "**/fixtures/**",
       "**/testdata/**"
     ]
