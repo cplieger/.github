@@ -27,6 +27,7 @@ The forms add the `bug`, `enhancement` and `question` labels. GitHub needs a for
 - Merges minor, patch, digest, pin and lock-file updates automatically once checks pass. Major updates and Go toolchain minor versions wait for manual approval.
 - Opens vulnerability fixes with a `security` label and never merges them automatically.
 - Groups pins that move together into one pull request, such as a Go toolchain version and its per-architecture checksums.
+- Titles the pull request of a single dependency, and the squash commit made from it, with the package name and the new version: `update @typescript/native to v7.1.2` instead of `update dependency @typescript/native to v7.1.2`. The same goes for the word `module` on Go modules and `Docker` on image digest updates. A digest update still says `digest`, and a cplieger Go module is named by its path under `github.com/cplieger/`, such as `toolbelt/v3`. A grouped pull request keeps its group's name.
 - Tracks version and checksum pins that no built-in manager reads, such as those in Dockerfiles, workflow files, shell scripts and `go.mod`, through custom managers.
 - Ignores whole folders rather than disabling the updates inside them. By default every manager ignores a folder named `node_modules`, `bower_components`, `vendor`, `examples`, `test`, `tests`, `__tests__`, `fixtures`, `__fixtures__` or `testdata`, and mise's lock folders `.mise/locks` and `.config/mise/locks`, at any depth in the repository.
 
