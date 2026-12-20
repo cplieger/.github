@@ -17,7 +17,8 @@
     "**/test/**",
     "**/tests/**",
     "**/__fixtures__/**",
-    "**/fixtures/**"
+    "**/fixtures/**",
+    "**/testdata/**"
   ],
   "prFooter": "",
   "vulnerabilityAlerts": {
@@ -349,16 +350,6 @@
       "allowedVersions": "<2.17.0"
     },
     {
-      "description": "Renovate opens no routine update for the marotte fixture of cplieger/ci's copy-of checker. Its package.json and package-lock.json are a snapshot whose pins the checker's tests assert: the tab-drag markers equal the web-terminal-ui pin, and ui's pin is where the legacy-ui sources are gone, so a bump makes the fixture inconsistent and fails the tests. A vulnerability fix still opens a pull request, because Renovate adds its vulnerability rules after every package rule. matchRepositories keeps the rule from reaching another repository that holds the same path.",
-      "matchRepositories": [
-        "cplieger/ci"
-      ],
-      "matchFileNames": [
-        "scripts/copy-of-check/testdata/**"
-      ],
-      "enabled": false
-    },
-    {
       "description": "Renovate opens no routine update for the starter manifests of cplieger/deadset and cplieger/deadset-ts. Their pinned versions are the versions the convention rows were checked against, and each pinned row installs a committed record, so a pin moves only in the pull request that changes a row's range and records it. Each repository's weekly latest run tests every new release. A vulnerability fix still opens a pull request, because Renovate adds its vulnerability rules after every package rule and they turn the update back on. matchRepositories keeps the rule from reaching another repository that holds the same path; each path exists in one of the two repositories only. Remove deadset-ts's entries when that repository is archived.",
       "matchRepositories": [
         "cplieger/deadset",
@@ -663,7 +654,8 @@
       "**/node_modules/**",
       "**/bower_components/**",
       "**/vendor/**",
-      "**/fixtures/**"
+      "**/fixtures/**",
+      "**/testdata/**"
     ]
   },
   "dockerfile": {
@@ -672,7 +664,8 @@
       "**/node_modules/**",
       "**/bower_components/**",
       "**/vendor/**",
-      "**/fixtures/**"
+      "**/fixtures/**",
+      "**/testdata/**"
     ]
   },
   "customManagers": [
