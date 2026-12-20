@@ -25,6 +25,23 @@
       "respectLatest": false
     },
     {
+      "description": "On dev, a first-party Go update's pull request title takes no ' (dev)' suffix, which Renovate adds when it processes two base branches. That saves six characters of the squash commit subject: 'fix(deps): update web-terminal-engine/v6 to v6.0.0-dev.123 (#2302)' is 66 characters, where the suffix made it 72. The pull request shows its base branch and the commit lands on dev, so the suffix says nothing there. Major updates keep it, since prTitleStrict also drops a grouped pull request's update type and a major batch would then read like the routine one. A grouped pull request follows the setting of the update Renovate takes its title from.",
+      "matchBaseBranches": [
+        "dev"
+      ],
+      "matchDatasources": [
+        "go"
+      ],
+      "matchPackageNames": [
+        "github.com/cplieger/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "prTitleStrict": true
+    },
+    {
       "description": "Lock file maintenance runs daily on dev, before 4am like Renovate's schedule:daily preset, so dev tests against the newest transitive versions. The schedule set here outlasts the lockFileMaintenance object's own weekly schedule, because Renovate re-applies packageRules after merging that object.",
       "matchBaseBranches": [
         "dev"
