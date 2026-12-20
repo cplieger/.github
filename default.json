@@ -23,6 +23,7 @@
     "**/testdata/**"
   ],
   "prFooter": "",
+  "commitMessageTopic": "{{{depName}}}",
   "vulnerabilityAlerts": {
     "enabled": true,
     "automerge": false,
@@ -153,14 +154,31 @@
       "groupName": null
     },
     {
-      "description": "Individual updates from the go datasource name a first-party module by its lookup path under github.com/cplieger/, which shortens the pull request title and the squash commit subject: 'update toolbelt/v3 to v3.16.0-dev.163' instead of 'update module github.com/cplieger/toolbelt/v3 to v3.16.0-dev.163'. This covers go.mod requirements and the pins custom managers read with datasource go. When Renovate applies group settings, the title uses the group name.",
+      "description": "Updates from the go datasource name the module alone, without the word module that the datasource adds: 'update github.com/dlclark/regexp2/v2 to v2.15.0'. The commitMessageTopic at the top of this preset does the same for every datasource that keeps Renovate's default topic, where it drops the word dependency, so a pull request title, and the squash commit subject made from it, carries the name and the version. A digest update still says digest. The next rule names a first-party module by its path instead. When Renovate applies group settings, the title uses the group name.",
+      "matchDatasources": [
+        "go"
+      ],
+      "commitMessageTopic": "{{{depName}}}{{#if (equals updateType 'digest')}} digest{{/if}}"
+    },
+    {
+      "description": "Individual updates from the go datasource name a first-party module by its lookup path under github.com/cplieger/, which shortens the pull request title and the squash commit subject: 'update toolbelt/v3 to v3.16.0-dev.163' instead of 'update module github.com/cplieger/toolbelt/v3 to v3.16.0-dev.163'. This covers go.mod requirements and the pins custom managers read with datasource go. A digest update still says digest. When Renovate applies group settings, the title uses the group name.",
       "matchDatasources": [
         "go"
       ],
       "matchPackageNames": [
         "github.com/cplieger/**"
       ],
-      "commitMessageTopic": "{{{replace '^[^/]+/[^/]+/' '' packageName}}}"
+      "commitMessageTopic": "{{{replace '^[^/]+/[^/]+/' '' packageName}}}{{#if (equals updateType 'digest')}} digest{{/if}}"
+    },
+    {
+      "description": "A digest update from the docker datasource names the image and the tag it follows without the word Docker that the datasource adds: 'update debian:trixie-slim digest to faa19aa' instead of 'update debian:trixie-slim docker digest to faa19aa'. Tag updates keep the datasource's wording ('update renovate/renovate docker tag to v45.44.5'), which says that an image tag moved, and so do first digest pins ('pin debian docker tag to faa19aa'), whose title would only grow if it named the tag. When Renovate applies group settings, the title uses the group name.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "commitMessageTopic": "{{{depName}}}{{#if currentValue}}:{{{currentValue}}}{{/if}} digest"
     },
     {
       "description": "First-party library updates (cplieger Go modules and @cplieger npm packages) open and update only in a window every three hours, so the dev tags a library cuts between two windows reach each consumer as one update instead of one pull request run per tag. updateNotScheduled false keeps an open pull request unchanged between windows, where it would otherwise be rebased onto each newer tag. Merging is not scheduled: a green pull request still merges at once. Measured on 10 Dec, the three-hour window turns httpwire's 9 dev tags of the day into 6 updates, httpserver's 7 into 5 and envx's 6 into 4. A consumer that needs a tag sooner moves its pin by hand. The resident Renovate runs hourly, so each window holds one full run. Two rules below make the exceptions. In cplieger/go, Renovate merges only at night, Paris time (two-branch.json), and its own Go module updates open from 00:00 to 05:59 instead. In the library repositories, every first-party update on dev opens in one batch from 05:00 to 05:59.",
