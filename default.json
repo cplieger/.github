@@ -47,6 +47,13 @@
       "automerge": true
     },
     {
+      "description": "In cplieger/ci, Renovate merges a pull request itself, once every check on it has passed, instead of turning on GitHub's auto-merge, which waits only for the required check. The ci repository runs probes of its own scripts and pinned tools beside its required aggregate check, and several of them exist to stop a pin bump that breaks what they check: under GitHub's auto-merge such a bump merged with its own probe failing. The cost is that a passing pull request merges at Renovate's next run instead of at once.",
+      "matchRepositories": [
+        "cplieger/ci"
+      ],
+      "platformAutomerge": false
+    },
+    {
       "description": "Major updates require manual approval. addLabels (not labels) so the top-level 'dependencies' label is kept \u2014 labels is non-mergeable and would replace it.",
       "matchUpdateTypes": [
         "major"
