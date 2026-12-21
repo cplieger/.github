@@ -391,6 +391,45 @@
       "allowedVersions": "<3.0.0-dev.17"
     },
     {
+      "description": "cplieger/deadset keeps @types/node on the 24 line. Its JavaScript package declares engines node >=24, and type definitions for a newer Node.js would let code compile against APIs that Node.js 24 lacks. When the minimum runtime moves, the engines field and @types/node move together in one change. matchCurrentValue limits the rule to a version or range on the 24 line: raise the runtime minimum and the type definitions together, then remove the rule. It covers dev; main takes no routine devDependency update.",
+      "matchRepositories": [
+        "cplieger/deadset"
+      ],
+      "matchBaseBranches": [
+        "dev"
+      ],
+      "matchFileNames": [
+        "internal/frontends/js/npm/package.json"
+      ],
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "matchPackageNames": [
+        "@types/node"
+      ],
+      "matchCurrentValue": "/^[~^]?24\\./",
+      "allowedVersions": "24.x"
+    },
+    {
+      "description": "seadex-scout takes no major of arrapi/v3, go/health, go/httpclient or go/scheduler from Renovate on dev. Each of these majors changes the API seadex-scout calls, so moving to it means changing those calls, which the seadex-scout v3 rebuild does when it requires the new majors. Remove the rule once the old module paths leave go.mod; it matches nothing after that. main takes no routine major.",
+      "matchRepositories": [
+        "cplieger/seadex-scout"
+      ],
+      "matchBaseBranches": [
+        "dev"
+      ],
+      "matchPackageNames": [
+        "github.com/cplieger/arrapi/v3",
+        "github.com/cplieger/go/health",
+        "github.com/cplieger/go/httpclient",
+        "github.com/cplieger/go/scheduler"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Outside cplieger/go, on dev, a direct requirement of httpserver or jsonx (the Go modules github.com/cplieger/go/httpserver and github.com/cplieger/go/jsonx, at every major path) moves in one pull request with the other, so a consumer can take the httpserver release built on a new jsonx major path together with its own move to that path. separateMajorMinor and separateMultipleMajor are false so that a jsonx major and an httpserver pre-release share one branch; a branch that carries a major waits for a hand merge, and the update of the other module waits with it. With separateMajorMinor false Renovate offers only the newest version, so the rule leaves out main and indirect requirements, where majors are off: there the newer major would hide the update that is allowed. The names are regexes over the /vN suffix, as in the sse wire group, so a new major path joins without an edit here. In cplieger/go the batch in default.json already moves both.",
       "matchRepositories": [
         "!cplieger/go"
