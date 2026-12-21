@@ -47,12 +47,12 @@
       "automerge": true
     },
     {
-      "description": "In cplieger/ci, Renovate merges a pull request itself, on a later run once every check reported on it has passed, instead of turning on GitHub's auto-merge, which waits only for the required ci / validate check. The ci repository runs probes of its own scripts and pinned tools beside that check, and several of them exist to stop a pin bump that breaks what they check: under GitHub's auto-merge such a bump merged with its own probe failing. The cost is that a passing pull request waits for a Renovate run instead of merging at once. Renovate also rebases a pull request that has fallen behind main before it merges it, because ci's branch protection does not require an up-to-date branch: without the rebase, a pull request tested on an older main merged onto a newer one.",
+      "description": "In cplieger/ci, Renovate merges a pull request itself, on a later run once every check reported on it has passed, instead of turning on GitHub's auto-merge, which waits only for the required ci / validate check. The ci repository runs probes of its own scripts and pinned tools beside that check, and several of them exist to stop a pin bump that breaks what they check: under GitHub's auto-merge such a bump merged with its own probe failing. The cost is that a passing pull request waits for a Renovate run instead of merging at once. When Renovate finds a branch it will merge behind main, it rebases the branch first and merges only once the checks pass on the updated branch. The branch protection of ci does not require an up-to-date branch, so without the rebase a pull request tested on an older main could merge onto a newer one. Updates that wait for manual approval are rebased only on conflicts.",
       "matchRepositories": [
         "cplieger/ci"
       ],
       "platformAutomerge": false,
-      "rebaseWhen": "behind-base-branch"
+      "rebaseWhen": "auto"
     },
     {
       "description": "Major updates require manual approval. addLabels (not labels) so the top-level 'dependencies' label is kept \u2014 labels is non-mergeable and would replace it.",
