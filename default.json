@@ -47,7 +47,7 @@
       "automerge": true
     },
     {
-      "description": "In cplieger/ci, Renovate merges a pull request itself, once every check on it has passed, instead of turning on GitHub's auto-merge, which waits only for the required check. The ci repository runs probes of its own scripts and pinned tools beside its required aggregate check, and several of them exist to stop a pin bump that breaks what they check: under GitHub's auto-merge such a bump merged with its own probe failing. The cost is that a passing pull request merges at Renovate's next run instead of at once.",
+      "description": "In cplieger/ci, Renovate merges a pull request itself, on a later run once every check reported on it has passed, instead of turning on GitHub's auto-merge, which waits only for the required ci / validate check. The ci repository runs probes of its own scripts and pinned tools beside that check, and several of them exist to stop a pin bump that breaks what they check: under GitHub's auto-merge such a bump merged with its own probe failing. The cost is that a passing pull request waits for a Renovate run instead of merging at once.",
       "matchRepositories": [
         "cplieger/ci"
       ],
