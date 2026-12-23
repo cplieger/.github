@@ -251,6 +251,22 @@
       "enabled": false
     },
     {
+      "description": "TS_VERSION, the TypeScript native compiler's Dockerfile pin, stays on dev, as its @typescript/native devDependency does under the rule above: an update of the Dockerfile pin alone would leave main's two pins unequal. Routine updates to both compiler pins land on dev and reach main by promotion.",
+      "matchBaseBranches": [
+        "main"
+      ],
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchFileNames": [
+        "**/*Dockerfile"
+      ],
+      "matchDepNames": [
+        "typescript"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Files under example and test folders stay on dev. default.json lets Renovate bump the compose files and Dockerfiles there, but they ship nothing, and the cplieger/ci intake check on main accepts only files that ship.",
       "matchBaseBranches": [
         "main"
