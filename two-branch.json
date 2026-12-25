@@ -112,11 +112,29 @@
       "enabled": false
     },
     {
-      "description": "@cplieger/ui minors stay on dev. ui ships breaking changes in a minor by its written policy, so a minor on main breaks a maintenance line's build. Its patches reach main.",
-      "matchBaseBranches": ["main"],
-      "matchPackageNames": ["@cplieger/ui"],
-      "matchUpdateTypes": ["minor"],
+      "description": "Library minors stay on dev, because main takes repairs only. Their patches reach main. Security updates reach it whatever their size, since Renovate forces those past a rule that switches an update off.",
+      "matchBaseBranches": [
+        "main"
+      ],
+      "matchManagers": [
+        "gomod",
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
       "enabled": false
+    },
+    {
+      "description": "On main, libraries get their patches as their own update, for the reason the base-image patch split rule gives.",
+      "matchBaseBranches": [
+        "main"
+      ],
+      "matchManagers": [
+        "gomod",
+        "npm"
+      ],
+      "separateMinorPatch": true
     },
     {
       "description": "A tool-registry tag that moved without a version bump (the default.json retag alarm) stays on dev for review.",
