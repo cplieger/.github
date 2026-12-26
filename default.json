@@ -648,6 +648,13 @@
       "allowedVersions": "!/^v?1\\.0\\.0$/"
     },
     {
+      "description": "BAD-VERSION BLOCK: @cplieger/ui at exactly 2.0.0-dev.2, 2.0.0-dev.3 and 2.0.0-dev.4. These builds of December 2026 come from a page system that was set aside. npm keeps a published version, and the package's dev tag names the 1.3.0-dev line again, but Renovate reads the whole version list and not the tag, so it takes 2.0.0-dev.4 as the highest build and opens a major update in every consumer on a dev build. The expression is a negated regex anchored at both ends, so it removes exactly these three versions from the candidate list. Every 1.x build stays allowed, and so does a later 2.0.0-dev build, because npm never accepts a version number twice. So the rule needs no removal when the real 2.0 line starts.",
+      "matchPackageNames": [
+        "@cplieger/ui"
+      ],
+      "allowedVersions": "!/^2\\.0\\.0-dev\\.[234]$/"
+    },
+    {
       "description": "lychee tags the binary `lychee-vX.Y.Z` and the library `lychee-lib-vX.Y.Z` in one repository: read only the binary's tags.",
       "matchDepNames": [
         "lycheeverse/lychee"
