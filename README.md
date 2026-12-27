@@ -24,8 +24,8 @@ The forms add the `bug`, `enhancement` and `question` labels. GitHub needs a for
 
 `default.json` is a [Renovate shared preset](https://docs.renovatebot.com/config-presets/) that extends `config:best-practices`. It does the following:
 
-- Merges minor, patch, digest, pin and lock-file updates automatically once checks pass. Major updates and Go toolchain minor versions wait for manual approval.
-- Moves the pin of cplieger/ci in a repository's own workflow files once a week, on Monday night, and a cplieger/ci version that a workflow clones once a night. Every other update of an action opens as soon as it is out.
+- Merges minor, patch, digest, pin and lock-file updates automatically once checks pass. Major updates and Go toolchain minor versions wait for manual approval. In cplieger/ci, Renovate merges a pull request itself, on a later run once every check reported on it has passed, instead of turning on GitHub's auto-merge. When it finds such a branch behind main, it rebases the branch and waits for the checks on the updated branch.
+- Opens and updates the pull request for the pin of cplieger/ci in a repository's own workflow files only on Monday from 00:00 to 05:59 Paris time. In cplieger/ci itself, and for a cplieger/ci version that a workflow clones, it does so every night.
 - Opens vulnerability fixes with a `security` label and never merges them automatically.
 - Groups pins that move together into one pull request, such as a Go toolchain version and its per-architecture checksums, or TypeScript's native compiler pinned in a Dockerfile and in `package.json`.
 - Titles the pull request of a single dependency, and the squash commit made from it, with the package name and the new version: `update @typescript/native to v7.1.2` instead of `update dependency @typescript/native to v7.1.2`. The same goes for the word `module` on Go modules and `Docker` on image digest updates. A digest update still says `digest`, and a cplieger Go module is named by its path under `github.com/cplieger/`, such as `toolbelt/v3`. A grouped pull request keeps its group's name.

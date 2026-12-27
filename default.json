@@ -47,6 +47,14 @@
       "automerge": true
     },
     {
+      "description": "In cplieger/ci, Renovate merges a pull request itself, on a later run once every check reported on it has passed, instead of turning on GitHub's auto-merge. The branch protection of ci does not require an up-to-date branch, so GitHub would merge a pull request tested on an older main onto a newer one, and what lands in ci reaches every repository. When Renovate finds a branch it will merge behind main, it rebases the branch first and merges only once the checks pass on the updated branch. The cost is that a passing pull request waits for a Renovate run instead of merging at once. Updates that wait for manual approval are rebased only on conflicts.",
+      "matchRepositories": [
+        "cplieger/ci"
+      ],
+      "platformAutomerge": false,
+      "rebaseWhen": "auto"
+    },
+    {
       "description": "Major updates require manual approval. addLabels (not labels) so the top-level 'dependencies' label is kept \u2014 labels is non-mergeable and would replace it.",
       "matchUpdateTypes": [
         "major"
@@ -123,7 +131,7 @@
       "enabled": false
     },
     {
-      "description": "Every repository calls cplieger/ci at a pinned commit, and ci publishes several versions on a busy day. Each new pin starts the repository's whole run and changes nothing the repository ships, so the pin of a repository's own workflow files moves once a week, on Monday from 00:00 to 05:59 Paris time. updateNotScheduled false keeps an open pull request at its commit between windows. Merging is not scheduled. The workflow files the sync writes get their pin from ci's daily sync, not from here. A repository that needs a version sooner moves its pin by hand. In the week from 19 December these updates were 497 of 2,649 merges.",
+      "description": "Every repository calls cplieger/ci at a pinned commit, and ci publishes several versions on a busy day. Each new pin starts the repository's whole run and changes nothing the repository ships, so the pin of a repository's own workflow files moves once a week, on Monday from 00:00 to 05:59 Paris time. updateNotScheduled false keeps an open pull request at its commit between windows. Merging is not scheduled. The workflow files the sync writes get their pin from ci's daily sync, not from here. A repository that needs a version sooner, for a repair of a security check, gets it at once by a tick at the update on its Dependency Dashboard. In the week from 19 December these updates were 497 of 2,649 merges.",
       "matchManagers": [
         "github-actions"
       ],
@@ -152,6 +160,9 @@
     },
     {
       "description": "A workflow that clones cplieger/ci at a version, named by a `# renovate: datasource=github-tags depName=cplieger/ci versioning=semver` comment above it, moves once a night. Each version runs that repository's whole test suite. Without versioning=semver Renovate would also take ci's moving tags such as v3 for versions.",
+      "matchFileNames": [
+        ".github/workflows/**"
+      ],
       "matchManagers": [
         "custom.regex"
       ],
