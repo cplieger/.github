@@ -131,7 +131,7 @@
       "enabled": false
     },
     {
-      "description": "Every repository calls cplieger/ci at a pinned commit, and ci publishes several versions on a busy day. Each new pin starts the repository's whole run and changes nothing the repository ships, so the pin of a repository's own workflow files moves once a week, on Monday from 00:00 to 05:59 Paris time. updateNotScheduled false keeps an open pull request at its commit between windows. Merging is not scheduled. The workflow files the sync writes get their pin from ci's daily sync, not from here. A repository that needs a version sooner, for a repair of a security check, gets it at once by a tick at the update on its Dependency Dashboard. In the week from 19 December these updates were 497 of 2,649 merges.",
+      "description": "Every repository calls cplieger/ci at a pinned commit, and ci publishes several versions on a busy day. Each new pin starts the repository's whole run and changes nothing the repository ships, so the pin of a repository's own workflow files moves once a week, on Monday from 00:00 to 05:59 Paris time. An open pull request is still updated and merged at any hour, so a red or late one does not wait for the next window. The workflow files the sync writes get their pin from ci's daily sync, not from here. cplieger/docs and cplieger/.github keep those files by hand, so all their checks move once a week. A repository that needs a version sooner, for a repair of a security check, gets it at once by a tick at the update on its Dependency Dashboard. In the week from 19 December these updates were 497 of 2,649 merges.",
       "matchManagers": [
         "github-actions"
       ],
@@ -140,8 +140,7 @@
       ],
       "schedule": [
         "* 0-5 * * 1"
-      ],
-      "updateNotScheduled": false
+      ]
     },
     {
       "description": "In cplieger/ci itself the pin moves every night before 04:00 Paris time, because the daily sync copies the workflow templates that hold it to every repository at 03:17 UTC.",
@@ -174,8 +173,7 @@
       ],
       "schedule": [
         "* 0-5 * * *"
-      ],
-      "updateNotScheduled": false
+      ]
     },
     {
       "description": "Renovate leaves the runner images that cplieger repositories build alone in Dockerfiles. A repository that releases runner images builds each one from images/<name>/Dockerfile and publishes it as ghcr.io/cplieger/<repository>-runner:<name>. An image built on another names that image by its moving tag, such as ghcr.io/cplieger/manade-runner:base-dev. The release workflow in cplieger/ci builds that image in the same run and uses the build in place of the tag. It refuses a reference that carries a digest. Without this rule, Renovate opens a pull request that pins a digest on the tag, as config:best-practices asks. The pull-request checks from cplieger/ci refuse that digest too, so the pull request fails and waits for a person. Renovate keeps updating it each time the -dev tag moves, and merging it by hand makes the release fail. The pattern matches every cplieger image whose name ends in -runner, and its `*` does not match a `/`. It also matches these images in another repository's Dockerfile, so Renovate leaves such a line as written too. Only the dockerfile manager is matched, so a compose file that runs one of these images keeps its updates.",
