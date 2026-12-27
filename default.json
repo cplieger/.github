@@ -252,13 +252,12 @@
       "enabled": true
     },
     {
-      "description": "Move modernc.org/sqlite's own modules only together with it. modernc.org/sqlite is SQLite translated from C, and it runs on modernc.org/libc, whose translated functions and types belong to one libc version. sqlite's authors ask every consumer to require exactly the libc version that sqlite's go.mod names (https://pkg.go.dev/modernc.org/sqlite, 'Fragile modernc.org/libc dependency'). The rule above keeps indirect modules updated, so without this one Renovate would raise libc alone, in a grouped update that merges by itself: on 2026-12-27 sqlite v1.64.0 names libc v1.80.1 while the newest is v1.83.5. An update of modernc.org/sqlite brings the libc it needs through 'go mod tidy'. A security update of one of these modules still comes, because vulnerability updates override this rule; check it against sqlite's go.mod before it merges.",
+      "description": "Offer no separate update of modernc.org/libc. modernc.org/sqlite is SQLite translated from C, and it runs on modernc.org/libc. sqlite's authors ask every consumer to require exactly the libc version that sqlite's own go.mod names (https://pkg.go.dev/modernc.org/sqlite, 'Fragile modernc.org/libc dependency'). The rule above keeps indirect modules updated, so without this one Renovate would raise libc alone, in a grouped update that merges by itself: on 2026-12-27 sqlite v1.64.0 names libc v1.80.1 while the newest is v1.83.5. An update of sqlite raises libc to the version it names through 'go mod tidy', but never lowers a libc that is already newer. This rule stops only Renovate's own proposal. Another module that requires a newer libc, a 'go get -u' and a vulnerability update can still raise it, so the check of the two versions belongs to cplieger/ci.",
       "matchManagers": [
         "gomod"
       ],
       "matchPackageNames": [
-        "modernc.org/**",
-        "!modernc.org/sqlite"
+        "modernc.org/libc"
       ],
       "enabled": false
     },
