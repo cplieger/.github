@@ -47,7 +47,7 @@
       "automerge": true
     },
     {
-      "description": "In cplieger/ci, Renovate merges a pull request itself, on a later run once every check reported on it has passed, instead of turning on GitHub's auto-merge, which waits only for the required ci / validate check. The ci repository runs probes of its own scripts and pinned tools beside that check, and several of them exist to stop a pin bump that breaks what they check: under GitHub's auto-merge such a bump merged with its own probe failing. The cost is that a passing pull request waits for a Renovate run instead of merging at once. When Renovate finds a branch it will merge behind main, it rebases the branch first and merges only once the checks pass on the updated branch. The branch protection of ci does not require an up-to-date branch, so without the rebase a pull request tested on an older main could merge onto a newer one. Updates that wait for manual approval are rebased only on conflicts.",
+      "description": "In cplieger/ci, Renovate merges a pull request itself, on a later run once every check reported on it has passed, instead of turning on GitHub's auto-merge. The branch protection of ci does not require an up-to-date branch, so GitHub would merge a pull request tested on an older main onto a newer one, and what lands in ci reaches every repository. When Renovate finds a branch it will merge behind main, it rebases the branch first and merges only once the checks pass on the updated branch. The cost is that a passing pull request waits for a Renovate run instead of merging at once. Updates that wait for manual approval are rebased only on conflicts.",
       "matchRepositories": [
         "cplieger/ci"
       ],
@@ -129,6 +129,51 @@
       ],
       "matchCurrentValue": "/^(main|master)$/",
       "enabled": false
+    },
+    {
+      "description": "Every repository calls cplieger/ci at a pinned commit, and ci publishes several versions on a busy day. Each new pin starts the repository's whole run and changes nothing the repository ships, so the pin of a repository's own workflow files moves once a week, on Monday from 00:00 to 05:59 Paris time. An open pull request is still updated and merged at any hour, so a red or late one does not wait for the next window. The workflow files the sync writes get their pin from ci's daily sync, not from here. cplieger/docs and cplieger/.github keep those files by hand, so all their checks move once a week. A repository that needs a version sooner, for a repair of a security check, gets it at once by a tick at the update on its Dependency Dashboard. In the week from 19 December these updates were 497 of 2,649 merges.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDepNames": [
+        "cplieger/ci"
+      ],
+      "schedule": [
+        "* 0-5 * * 1"
+      ]
+    },
+    {
+      "description": "In cplieger/ci itself the pin moves every night before 04:00 Paris time, because the daily sync copies the workflow templates that hold it to every repository at 03:17 UTC.",
+      "matchRepositories": [
+        "cplieger/ci"
+      ],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDepNames": [
+        "cplieger/ci"
+      ],
+      "schedule": [
+        "* 0-3 * * *"
+      ]
+    },
+    {
+      "description": "A workflow that clones cplieger/ci at a version, named by a `# renovate: datasource=github-tags depName=cplieger/ci versioning=semver` comment above it, moves once a night. Each version runs that repository's whole test suite. Without versioning=semver Renovate would also take ci's moving tags such as v3 for versions.",
+      "matchFileNames": [
+        ".github/workflows/**"
+      ],
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "cplieger/ci"
+      ],
+      "schedule": [
+        "* 0-5 * * *"
+      ]
     },
     {
       "description": "Renovate leaves the runner images that cplieger repositories build alone in Dockerfiles. A repository that releases runner images builds each one from images/<name>/Dockerfile and publishes it as ghcr.io/cplieger/<repository>-runner:<name>. An image built on another names that image by its moving tag, such as ghcr.io/cplieger/manade-runner:base-dev. The release workflow in cplieger/ci builds that image in the same run and uses the build in place of the tag. It refuses a reference that carries a digest. Without this rule, Renovate opens a pull request that pins a digest on the tag, as config:best-practices asks. The pull-request checks from cplieger/ci refuse that digest too, so the pull request fails and waits for a person. Renovate keeps updating it each time the -dev tag moves, and merging it by hand makes the release fail. The pattern matches every cplieger image whose name ends in -runner, and its `*` does not match a `/`. It also matches these images in another repository's Dockerfile, so Renovate leaves such a line as written too. Only the dockerfile manager is matched, so a compose file that runs one of these images keeps its updates.",
