@@ -33,9 +33,13 @@
     ]
   },
   "osvVulnerabilityAlerts": true,
+  "npmrc": "min-release-age=3\nmin-release-age-exclude[]=@cplieger/*",
+  "toolSettings": {
+    "minimumReleaseAgeExcludeSecurityUpdates": true
+  },
   "packageRules": [
     {
-      "description": "Auto-merge routine update types. Deliberately an explicit allowlist instead of a global automerge=true so the remaining types (rollback, replacement, bump) fail closed to manual review. pinDigest is included because it is the same trust class as pin/digest (one-time action-digest pinning). lockFileMaintenance is included because its PRs are structurally release-inert (lockfiles are in the CI detect job's path-exclusion list, so a lockfile-only push cannot publish or tag) and only ever move transitive versions inside already-declared ranges; leaving it out produced ~10 permanently-green PRs every Monday whose weekly hand-merge was pure toil, not review. Renovate does apply packageRules to the lock-file-maintenance config (flatten.ts calls applyPackageRules twice on it with updateType set), so matching it here is enough.",
+      "description": "Auto-merge routine update types. Deliberately an explicit allowlist instead of a global automerge=true so the remaining types (rollback, replacement, bump) fail closed to manual review. pinDigest is included because it is the same trust class as pin/digest (one-time action-digest pinning). lockFileMaintenance is included because its PRs are structurally release-inert (lockfiles are in the CI detect job's path-exclusion list, so a lockfile-only push cannot publish or tag) and move versions only inside already-declared ranges. The npmrc setting above lets npm take nothing from the registry that is younger than three days, our own packages and the package of a security update excepted: the age that config:best-practices sets goes by datasource, so it never reaches a whole lock file. These PRs also bring the fix for a known hole in an npm package behind the direct ones, because Renovate opens nothing for an alert on such a package; leaving lock-file maintenance out of this list produced ~10 permanently-green PRs every Monday whose weekly hand-merge was pure toil, not review. Renovate does apply packageRules to the lock-file-maintenance config (flatten.ts calls applyPackageRules twice on it with updateType set), so matching it here is enough.",
       "matchUpdateTypes": [
         "minor",
         "patch",
