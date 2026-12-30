@@ -112,12 +112,15 @@
       "enabled": false
     },
     {
-      "description": "Library minors stay on dev, because main takes repairs only. Their patches reach main. Security updates reach it whatever their size, since Renovate forces those past a rule that switches an update off.",
+      "description": "Library minors stay on dev, because main takes repairs only. The rule matches the kind of package and not the file, because some libraries are pinned in a Dockerfile as well as in package.json and both pins have to agree. docker-caddy is left out: its Dockerfile pins Go modules above what Caddy itself requires, to close known holes, and a pin that falls behind Caddy's requirement fails the build. Their patches reach main. Security updates reach it whatever their size, since Renovate forces those past a rule that switches an update off.",
       "matchBaseBranches": [
         "main"
       ],
-      "matchManagers": [
-        "gomod",
+      "matchRepositories": [
+        "!cplieger/docker-caddy"
+      ],
+      "matchDatasources": [
+        "go",
         "npm"
       ],
       "matchUpdateTypes": [
@@ -126,14 +129,18 @@
       "enabled": false
     },
     {
-      "description": "On main, libraries get their patches as their own update, for the reason the base-image patch split rule gives.",
+      "description": "On main, libraries get their patches as their own update, for the reason the base-image patch split rule gives. separateMajorMinor is on again for the groups that default.json switches it off for, such as the sse wire: without it Renovate looks only at the newest version of all, so a minor that main does not take hides the patch.",
       "matchBaseBranches": [
         "main"
       ],
-      "matchManagers": [
-        "gomod",
+      "matchRepositories": [
+        "!cplieger/docker-caddy"
+      ],
+      "matchDatasources": [
+        "go",
         "npm"
       ],
+      "separateMajorMinor": true,
       "separateMinorPatch": true
     },
     {
