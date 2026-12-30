@@ -126,7 +126,7 @@
       "enabled": false
     },
     {
-      "description": "On main, libraries get their patches as their own update, for the reason the base-image patch split rule gives.",
+      "description": "On main, libraries get their patches as their own update, for the reason the base-image patch split rule gives. separateMajorMinor is on again for the groups that default.json switches it off for, such as the sse wire: without it Renovate looks only at the newest version of all, so a minor that main does not take hides the patch.",
       "matchBaseBranches": [
         "main"
       ],
@@ -134,6 +134,7 @@
         "gomod",
         "npm"
       ],
+      "separateMajorMinor": true,
       "separateMinorPatch": true
     },
     {
