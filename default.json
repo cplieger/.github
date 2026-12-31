@@ -450,12 +450,12 @@
       ]
     },
     {
-      "description": "web's Go module and its npm package move in one pull request, for the reason the 'sse wire' group above gives: in the organisation escarcelle, web holds the encoder of the change feed (Go) and its parser (npm). This rule sits after the API layer's, so its groupName wins. That rule's hand merge stays.",
+      "description": "In the organisation escarcelle, web holds the encoder of the change feed (Go) and its parser (npm), so both join the 'sse wire' group above, for the reason it gives. bolttable stays there, and an update of it can raise web's Go module. This rule sits after the API layer's, so its groupName wins. That rule's hand merge stays and holds for the whole group.",
       "matchPackageNames": [
         "go.escarcelle.dev/web",
         "@escarcelle/web"
       ],
-      "groupName": "web wire",
+      "groupName": "sse wire",
       "separateMajorMinor": false,
       "separateMultipleMajor": false
     },
