@@ -19,7 +19,9 @@
       ],
       "matchPackageNames": [
         "@cplieger/**",
-        "github.com/cplieger/**"
+        "github.com/cplieger/**",
+        "go.escarcelle.dev/**",
+        "@escarcelle/**"
       ],
       "ignoreUnstable": false,
       "respectLatest": false
