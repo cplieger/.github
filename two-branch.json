@@ -19,7 +19,9 @@
       ],
       "matchPackageNames": [
         "@cplieger/**",
-        "github.com/cplieger/**"
+        "github.com/cplieger/**",
+        "go.escarcelle.dev/**",
+        "@escarcelle/**"
       ],
       "ignoreUnstable": false,
       "respectLatest": false
@@ -337,7 +339,9 @@
       ],
       "matchDepNames": [
         "@cplieger/web-terminal-engine",
-        "@cplieger/web-terminal-ui"
+        "@cplieger/web-terminal-ui",
+        "@escarcelle/senechal-engine",
+        "@escarcelle/senechal-ui"
       ],
       "enabled": false
     },
@@ -375,7 +379,13 @@
         "github.com/cplieger/go/wiregen/**",
         "github.com/cplieger/access",
         "github.com/cplieger/access/**",
-        "@cplieger/access"
+        "@cplieger/access",
+        "go.escarcelle.dev/web",
+        "@escarcelle/web",
+        "go.escarcelle.dev/wiregen",
+        "go.escarcelle.dev/access",
+        "go.escarcelle.dev/access/**",
+        "@escarcelle/access"
       ],
       "enabled": false
     },
