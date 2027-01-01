@@ -462,6 +462,10 @@
         "go.escarcelle.dev/wiregen",
         "go.escarcelle.dev/access",
         "go.escarcelle.dev/access/**",
+        "go.escarcelle.dev/accessdb",
+        "go.escarcelle.dev/accessdb/**",
+        "go.escarcelle.dev/accesswire",
+        "go.escarcelle.dev/accesswire/**",
         "@escarcelle/access"
       ],
       "groupName": null,
