@@ -418,15 +418,24 @@
       "separateMultipleMajor": false
     },
     {
-      "description": "Offer no update for the old name of a Go module that has moved to another organisation and counts its versions on there. GitHub forwards the old repository, so Go's proxy lists the new versions under the old path as well, and each of them fails to build there: `module declares its path as: go.escarcelle.dev/...`. A consumer takes the new path by hand, once, and the last version under the old one goes on building until then. A module goes into this list on the day it moves. One whose old path ends in /vN needs no entry, since its new versions begin again at v1 and never match that path.",
+      "description": "The old path of a Go module that has moved to another organisation and counts its versions on there ends with its last version under that path. GitHub forwards the old repository, so Go's proxy lists the new versions under the old path as well, and each of them fails to build there: `module declares its path as: go.escarcelle.dev/...`. A consumer takes the new path by hand, once. A module gets its rule here on the day it moves. One whose old path ends in /vN needs none, since its new versions begin again at v1 and never match that path.",
       "matchDatasources": [
         "go"
       ],
       "matchPackageNames": [
-        "github.com/cplieger/jellyapi",
+        "github.com/cplieger/jellyapi"
+      ],
+      "allowedVersions": "<=1.0.0-dev.59"
+    },
+    {
+      "description": "The same for releasename, see the rule above.",
+      "matchDatasources": [
+        "go"
+      ],
+      "matchPackageNames": [
         "github.com/cplieger/releasename"
       ],
-      "enabled": false
+      "allowedVersions": "<=1.0.0-dev.9"
     },
     {
       "description": "Never offer a bolttable major as an update. A bolttable major is a new module path with a new store format and no migration, so moving to it is an app rebuild that reseeds its store, done in that app's own PR; a Renovate PR that rewrites the import path can only go red. Minor and patch updates within a major stay on. This rule sits after the 'sse wire' group so it wins there too.",
