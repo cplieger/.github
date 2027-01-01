@@ -19,7 +19,9 @@
       ],
       "matchPackageNames": [
         "@cplieger/**",
-        "github.com/cplieger/**"
+        "github.com/cplieger/**",
+        "go.escarcelle.dev/**",
+        "@escarcelle/**"
       ],
       "ignoreUnstable": false,
       "respectLatest": false
@@ -112,12 +114,15 @@
       "enabled": false
     },
     {
-      "description": "Library minors stay on dev, because main takes repairs only. Their patches reach main. Security updates reach it whatever their size, since Renovate forces those past a rule that switches an update off.",
+      "description": "Library minors stay on dev, because main takes repairs only. The rule matches the kind of package and not the file, because some libraries are pinned in a Dockerfile as well as in package.json and both pins have to agree. docker-caddy is left out: its Dockerfile pins Go modules above what Caddy itself requires, to close known holes, and a pin that falls behind Caddy's requirement fails the build. Their patches reach main. Security updates reach it whatever their size, since Renovate forces those past a rule that switches an update off.",
       "matchBaseBranches": [
         "main"
       ],
-      "matchManagers": [
-        "gomod",
+      "matchRepositories": [
+        "!cplieger/docker-caddy"
+      ],
+      "matchDatasources": [
+        "go",
         "npm"
       ],
       "matchUpdateTypes": [
@@ -126,14 +131,18 @@
       "enabled": false
     },
     {
-      "description": "On main, libraries get their patches as their own update, for the reason the base-image patch split rule gives.",
+      "description": "On main, libraries get their patches as their own update, for the reason the base-image patch split rule gives. separateMajorMinor is on again for the groups that default.json switches it off for, such as the sse wire: without it Renovate looks only at the newest version of all, so a minor that main does not take hides the patch.",
       "matchBaseBranches": [
         "main"
       ],
-      "matchManagers": [
-        "gomod",
+      "matchRepositories": [
+        "!cplieger/docker-caddy"
+      ],
+      "matchDatasources": [
+        "go",
         "npm"
       ],
+      "separateMajorMinor": true,
       "separateMinorPatch": true
     },
     {
@@ -199,6 +208,35 @@
         "dockerfile"
       ],
       "separateMinorPatch": true
+    },
+    {
+      "description": "renovate/renovate minors reach main, in the weekly group. Renovate patches only its newest minor and keeps no patch line for older ones, so the base-image minor rule above would hold main on one Renovate release while rebuilds move the OS packages under it, and a package update that needs a newer Renovate then breaks main's image until the next promotion. Majors stay on dev.",
+      "matchBaseBranches": [
+        "main"
+      ],
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchDepNames": [
+        "renovate/renovate"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "enabled": true
+    },
+    {
+      "description": "With its minors on main, renovate/renovate takes only the newest release there: the patch split above would also offer a patch of the current minor, a second update of the same image in the weekly branch. This rule has no matchUpdateTypes for the reason the split rule gives.",
+      "matchBaseBranches": [
+        "main"
+      ],
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchDepNames": [
+        "renovate/renovate"
+      ],
+      "separateMinorPatch": false
     },
     {
       "description": "The same for the Go toolchain, whose minors the Go rule above keeps on dev.",
@@ -301,7 +339,9 @@
       ],
       "matchDepNames": [
         "@cplieger/web-terminal-engine",
-        "@cplieger/web-terminal-ui"
+        "@cplieger/web-terminal-ui",
+        "@escarcelle/senechal-engine",
+        "@escarcelle/senechal-ui"
       ],
       "enabled": false
     },
@@ -339,7 +379,13 @@
         "github.com/cplieger/go/wiregen/**",
         "github.com/cplieger/access",
         "github.com/cplieger/access/**",
-        "@cplieger/access"
+        "@cplieger/access",
+        "go.escarcelle.dev/web",
+        "@escarcelle/web",
+        "go.escarcelle.dev/wiregen",
+        "go.escarcelle.dev/access",
+        "go.escarcelle.dev/access/**",
+        "@escarcelle/access"
       ],
       "enabled": false
     },
@@ -523,7 +569,7 @@
       "prPriority": 10
     },
     {
-      "description": "On main, ghcr.io/actions/actions-runner updates skip the weekly group and its Saturday schedule, and no release-age wait applies to them. Each one opens as soon as it is released, and its merge releases main the same day. GitHub pauses jobs to older runners as soon as it publishes a critical security release of the runner. Waiting for Saturday could then stop every runner built from main's image for days. groupName null takes the update out of the group, because Renovate groups only by a non-null groupName. The rule must come after the group rule to win. separateMinorPatch false offers only the newest release. A patch of the current minor then never opens a second pull request beside a newer minor. This rule has no matchUpdateTypes for the reason the base-image patch split rule gives. It changes no hold above, so majors stay on dev, and automerge is left to each update's own rules.",
+      "description": "On main, ghcr.io/actions/actions-runner updates skip the weekly group and its Saturday schedule, and no release-age wait applies to them. Each one opens as soon as it is released, and its merge releases main the same day. GitHub pauses jobs to older runners as soon as it publishes a critical security release of the runner. Waiting for Saturday could then stop every runner built from main's image for days. groupName null takes the update out of the group, because Renovate groups only by a non-null groupName. The rule must come after the group rule to win. separateMinorPatch false offers only the newest release, as the renovate/renovate rule above does. A patch of the current minor then never opens a second pull request beside a newer minor. This rule has no matchUpdateTypes for the reason the base-image patch split rule gives. It changes no hold above, so majors stay on dev, and automerge is left to each update's own rules.",
       "matchBaseBranches": [
         "main"
       ],
