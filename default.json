@@ -641,31 +641,20 @@
       "groupName": "toolbelt"
     },
     {
-      "description": "Group the three deadset pins of cplieger/ci's deadset-ci.yaml (the deadset orchestrator and its deadset-go and deadset-ts analyzers) into ONE PR. deadset refuses an analyzer whose report schema it does not accept and the run ends with exit 3, so a contract-major release of the three only works as a set; split into three PRs, each would be red on ci's deadset-canary job until the other two landed. separateMajorMinor and separateMultipleMajor are off so a contract major of one and a minor of another still share the branch. The pins follow the products' dev prereleases (X.Y.Z-dev.N). ignoreUnstable is off because Renovate's default admits a prerelease only within the current major.minor.patch, which misses a dev build on a later version. allowedVersions admits only dev builds: semver ranks a stable X.Y.Z above every X.Y.Z-dev.N, so the first stable release would otherwise move the two Go pins off the dev line while deadset-ts stays on its dev tag, a mixed set. A move to stable takes all three pins at once and drops allowedVersions with them. respectLatest is off so a dev build newer than the registry's latest version is still taken.",
+      "description": "The deadset pin of cplieger/ci's deadset-ci.yaml follows deadset's dev builds (X.Y.Z-dev.N), one pull request for each move, major or minor. The workflow installs the program and its TypeScript worker from this one version, and ci's deadset-canary job runs a new pin over fixed repositories before it merges. It moves once a week, early on Monday, because deadset cuts several dev builds a day and each move makes a new cplieger/ci version that every repository then takes. The dependency dashboard brings an urgent one forward. ignoreUnstable is off because Renovate's default admits a prerelease only within the current major.minor.patch, which misses a dev build on a later version. allowedVersions admits only dev builds, because a stable X.Y.Z ranks above every X.Y.Z-dev.N and would move the pin off the dev line. respectLatest is off so a dev build newer than the registry's latest version is still taken. A move to stable drops the three settings together.",
       "matchFileNames": [
         ".github/workflows/deadset-ci.yaml"
       ],
       "matchDepNames": [
-        "github.com/cplieger/deadset/v2",
-        "github.com/cplieger/deadset-go/v2",
-        "@cplieger/deadset-ts"
+        "github.com/cplieger/deadset/v2"
       ],
-      "groupName": "deadset analyzers",
+      "schedule": [
+        "* 0-5 * * 1"
+      ],
       "separateMajorMinor": false,
-      "separateMultipleMajor": false,
       "ignoreUnstable": false,
       "respectLatest": false,
       "allowedVersions": "/^v?\\d+\\.\\d+\\.\\d+-dev\\.\\d+$/"
-    },
-    {
-      "description": "deadset-ts in cplieger/ci's deadset-ci.yaml follows the npm dev dist-tag, where its dev builds publish, so the pin moves to exactly the build that tag names. It is a separate rule from the deadset analyzers group above because the go datasource has no dist-tags, and Renovate proposes no update for a dep whose followTag it cannot find.",
-      "matchFileNames": [
-        ".github/workflows/deadset-ci.yaml"
-      ],
-      "matchDepNames": [
-        "@cplieger/deadset-ts"
-      ],
-      "followTag": "dev"
     },
     {
       "description": "golang docker image: wait 1 day before pinning a version bump. The official golang tag publishes its multi-arch manifest in stages, so Renovate can resolve the tag digest during the publish window while the manifest-list index is still EMPTY (0 platform manifests); that empty digest then fails every consumer's native amd64+arm64 docker build with 'no match for platform in manifest'. A 1-day stabilization delay rides out the publish race (the same failure mode a PostgreSQL pin needs guarding against). Scoped to matchDatasources=docker so it never delays the go.dev-tarball golang-version dep or the golang-amd64/golang-arm64 sha deps.",
@@ -716,18 +705,6 @@
       "prBodyNotes": [
         ":rotating_light: **Upstream release asset changed WITHOUT a version bump.** The pinned release asset's sha256 no longer matches the published asset for the same tag. A silently replaced release asset is a supply-chain red flag: verify upstream's changelog and announcements before merging."
       ]
-    },
-    {
-      "description": "RELEASE HOLD: the three deadset pins of cplieger/ci's .github/workflows/deadset-ci.yaml stay at the values that file carries today, DEADSET_VERSION v2.0.0-dev.59, DEADSET_GO_VERSION v2.0.0-dev.79 and DEADSET_TS_VERSION 8.0.0-dev.34. deadset host v2.0.0-dev.60 and the builds after it record no deadset-spec dependency in their build info, and that workflow's spec-skew step reads the host's recorded deadset-spec version and compares it with each analyzer's, so a bump of these pins onto such a build turns that step red in every repository the workflow runs for. enabled is false, so Renovate offers none of the three while the hold stands: the owner of cplieger/deadset asked for them to be withheld rather than capped at a version, because no build Renovate could offer on these three names is one cplieger/ci should take before the switch described below. The three names are what the workflow-env custom manager extracts from that file, the go datasource for the two module paths and npm for the scoped package, and they match what the go and npm lookups resolve. Remove this entry as part of the deadset change that replaces .github/workflows/deadset-ci.yaml in cplieger/ci with potence-ci.yaml and a single POTENCE_VERSION pin: that change takes these three dependency names out of cplieger/ci, so the entry has nothing left to match and the file it is scoped to is gone. Not before that change, and not on a deadset release: the deadset-spec dependency these pins skew on is not coming back, because the spec moves into the single module and these three names are retired, so there is no good build to wait for. The end of the hold is readable off cplieger/ci, by .github/workflows/deadset-ci.yaml ceasing to exist there. Requested by the owner of cplieger/deadset, whose change retires these three names, so when the hold ends is their call. The RELEASE HOLD marker opens this description on purpose: it establishes the token for this class of hold, in the same opening position as the BAD-VERSION BLOCK marker the entry after this one carries, so that a check can find this entry by its first words rather than by reading the prose. Nothing reads RELEASE HOLD today: the scheduled expiry check in cplieger/ci grades bad-version blocks only, and the arm that would grade a release hold, by asking whether .github/workflows/deadset-ci.yaml still exists in cplieger/ci, is still to be written in that repository, so until it exists the removal condition above is one a person acts on.",
-      "matchFileNames": [
-        ".github/workflows/deadset-ci.yaml"
-      ],
-      "matchPackageNames": [
-        "github.com/cplieger/deadset/v2",
-        "github.com/cplieger/deadset-go/v2",
-        "@cplieger/deadset-ts"
-      ],
-      "enabled": false
     },
     {
       "description": "BAD-VERSION BLOCK: github.com/cplieger/go/httpserver/v2 and github.com/cplieger/go/envx/v2 at exactly v2.0.0. Both tags were cut without the fix their last dev build carried, and neither can be unpublished, because the Go module proxy keeps a version once it has served it. The upstream repair is a pair of retract directives, which Renovate does not read: its go datasource takes the version list from the proxy's @v/list endpoint, which carries no retraction (retraction is a client-side filter in cmd/go, and renovatebot/renovate#13012 is open), so the proxy keeps offering v2.0.0 as the highest version and the routine minor and patch automerge at the top of this file keeps taking it. The expression is a negated regex anchored at both ends, so it removes exactly v2.0.0 from the candidate list and leaves v2.0.0-dev.15, v2.0.0-dev.16, v2.0.0-dev.3, v2.1.0 and every later version allowed. An unanchored form would also block the fixed dev builds the consumer repositories are pinned back to. The go datasource stores a Go version with its leading v, which v? covers either way. No matchBaseBranches: a bad version is bad on every lane, and minimal version selection carries it onto main through a library bump. This entry is PERMANENT and has no removal criterion, which is a change from what it used to say. Both module paths are abandoned: envx's line is github.com/cplieger/go/envx/v3 as of envx/v3.0.0-dev.1, and httpserver is moving to github.com/cplieger/go/httpserver/v3 because its /v2 line cannot cut any tag at all while its highest stable is the mis-cut v2.0.0. The owner of cplieger/go has confirmed the security fix cannot be published at either old path, which is the reason both paths are moving, so no stable version above v2.0.0 will ever exist at github.com/cplieger/go/httpserver/v2 or github.com/cplieger/go/envx/v2, and the proxy keeps offering v2.0.0 as the highest version for both of them forever. This entry used to tell a reader to remove it once such a successor was published and gave an ancestry test for it. That criterion can never pass, and a removal instruction a reader cannot satisfy is how a permanent block gets deleted by somebody tidying up, so the entry states that it is permanent rather than naming a test nobody can run. A repair cut as a new major publishes at the /v3 paths, which this entry does not name and which need no block of their own. A Go retract directive changes nothing here either, in the direction a reader might expect it to: retraction is advisory, an explicit request for v2.0.0 still installs, and a retracted version named in an existing requirement is still selected, so it does not reach the hazard this entry covers, which is the library requirements that join every consumer's own selection. Nothing reads these entries today: a check that opens an issue here once such a successor exists is being built in cplieger/ci, and it recognises a block by this allowedVersions expression rather than by this text, so the expression is the load-bearing part of the entry. That check will never report this entry, by design rather than by fault, because the successor it waits for cannot exist. Keep this entry and the bad-version blocks after it at the end of packageRules: a later entry carrying allowedVersions for the same module paths would win the merge and undo the block.",
