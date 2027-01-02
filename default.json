@@ -492,21 +492,19 @@
       "enabled": false
     },
     {
-      "description": "Hold deadset-ts's Remix 2 starter generator at create-remix 2.16.x. From 2.17 create-remix prints a pointer to React Router and writes no project, so the Remix convention row's starter must come from the last release that writes one. The framework itself (@remix-run/dev) is not held: its pinned version keeps updating and the weekly latest lane installs its newest release. matchDepNames keeps it a no-op for every other repo.",
+      "description": "Hold deadset's Remix 2 starter generator at create-remix 2.16.x. From 2.17 create-remix prints a pointer to React Router and writes no project, so the Remix convention row's starter must come from the last release that writes one. The framework itself (@remix-run/dev) is not held: its pinned version keeps updating and the weekly latest lane installs its newest release. matchDepNames keeps it a no-op for every other repo.",
       "matchDepNames": [
         "create-remix"
       ],
       "allowedVersions": "<2.17.0"
     },
     {
-      "description": "Renovate opens no routine update for the starter manifests of cplieger/deadset and cplieger/deadset-ts. Their pinned versions are the versions the convention rows were checked against, and each pinned row installs a committed record, so a pin moves only in the pull request that changes a row's range and records it. Each repository's weekly latest run tests every new release. A vulnerability fix still opens a pull request, because Renovate adds its vulnerability rules after every package rule and they turn the update back on. matchRepositories keeps the rule from reaching another repository that holds the same path; each path exists in one of the two repositories only. Remove deadset-ts's entries when that repository is archived.",
+      "description": "Renovate opens no routine update for the starter manifests of cplieger/deadset. Their pinned versions are the versions the convention rows were checked against, and each pinned row installs a committed record, so a pin moves only in the pull request that changes a row's range and records it. The repository's weekly latest run tests every new release. A vulnerability fix still opens a pull request, because Renovate adds its vulnerability rules after every package rule and they turn the update back on. matchRepositories keeps the rule from reaching another repository that holds the same path.",
       "matchRepositories": [
-        "cplieger/deadset",
-        "cplieger/deadset-ts"
+        "cplieger/deadset"
       ],
       "matchFileNames": [
-        "internal/frontends/js/npm/starters/package.json",
-        "starters/package.json"
+        "internal/frontends/js/npm/starters/package.json"
       ],
       "enabled": false
     },
@@ -780,15 +778,6 @@
       ],
       "matchPackageNames": [
         "github.com/cplieger/**"
-      ],
-      "enabled": false
-    },
-    {
-      "description": "Renovate opens no routine update in cplieger/deadset-go, cplieger/deadset-spec and cplieger/deadset-ts. cplieger/deadset replaced all three, which stay writable for hotfixes until they are archived, and their routine updates made about 500 chore commits a month. cplieger/ci's sync gives them nothing either (HOTFIX_ONLY_REPOS in its scripts/release_channels.py). A vulnerability fix still opens a pull request, because Renovate adds its vulnerability rules after every package rule and they turn the update back on, so a security fix stays in reach of a hotfix. The rule is the last one here, and two-branch.json turns on only Dockerfile image minors, which these repositories do not have. Remove it, and the entries of these repositories in other rules, when they are archived.",
-      "matchRepositories": [
-        "cplieger/deadset-go",
-        "cplieger/deadset-spec",
-        "cplieger/deadset-ts"
       ],
       "enabled": false
     }
