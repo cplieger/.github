@@ -758,6 +758,28 @@
       "schedule": [
         "* 0-5 * * 1"
       ]
+    },
+    {
+      "description": "The three days of npmrc hold for a security update too, when its repaired version is itself three days old. npm then takes the newest version that is old enough, with parts that are old enough. The exception in toolSettings is for a repair younger than that: it lets npm take the newest version of the package at any age, and when that one needs a part released with it, the update fails, although an older repaired version would do (minimatch 11.0.33, 31 December 2026).",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchJsonata": [
+        "isVulnerabilityAlert = true and newVersionAgeInDays >= 3"
+      ],
+      "toolSettings": {
+        "minimumReleaseAgeExcludeSecurityUpdates": false
+      }
+    },
+    {
+      "description": "Renovate opens no update of cplieger's own Go modules in cplieger/bolttable. The newest test versions need changes in its code, and the library is not developed any more, so each such pull request stays red. Security updates still come, because the vulnerability rules override this one, and so do the updates of the checks.",
+      "matchRepositories": [
+        "cplieger/bolttable"
+      ],
+      "matchPackageNames": [
+        "github.com/cplieger/**"
+      ],
+      "enabled": false
     }
   ],
   "customDatasources": {
